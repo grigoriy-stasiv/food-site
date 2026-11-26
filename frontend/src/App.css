@@ -1,0 +1,26 @@
+
+main {
+  min-height: calc(100vh - 140px);
+  padding: 60px 0;
+}
+
+main h1 {
+  margin-bottom: 20px;
+  font-size: 40px;
+}
+
+main p {
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+footer {
+  background-color: #2d211b;
+  color: #fff;
+  padding: 25px 0;
+  text-align: center;
+}
+
+footer p {
+  font-size: 14px;
+}

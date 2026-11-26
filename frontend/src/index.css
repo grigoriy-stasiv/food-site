@@ -1,0 +1,76 @@
+:root {
+  /* Fonts */
+  font-family: 'Inter', sans-serif;
+
+  /* Main colors */
+  --color-primary: #9b542f;
+  --color-primary-dark: #71391f;
+  --color-secondary: #d99b65;
+
+  /* Backgrounds */
+  --color-background: #fffaf5;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f8eee4;
+
+  /* Text */
+  --color-text: #30251f;
+  --color-text-light: #78685e;
+
+  /* Borders */
+  --color-border: #eadfd4;
+
+  /* Typography */
+  --font-heading: 'Playfair Display', serif;
+  --font-body: 'Inter', sans-serif;
+
+  /* Shadows */
+  --shadow-card: 0 8px 30px rgba(70, 40, 20, 0.08);
+
+  /* Radius */
+  --radius-small: 8px;
+  --radius-medium: 14px;
+  --radius-large: 22px;
+
+  /* Layout */
+  --container-width: 1200px;
+
+  color: var(--color-text);
+  background: var(--color-background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  background: var(--color-background);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.container {
+  width: min(var(--container-width), calc(100% - 40px));
+  margin: 0 auto;
+}

@@ -1,0 +1,89 @@
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { getApiError, getRecipes } from "../services/recipeService";
+import { useSeo } from "../hooks/useSeo";
+import { responsiveImage } from "../utils/responsiveImage";
+import "./Recipes.css";
+
+const categories = ["Усі", "Сніданок", "Обід", "Вечеря", "Салати", "Супи", "Десерти"];
+const categoryLabels = { Усі: "Усі рецепти", Сніданок: "Сніданки", Обід: "Обіди", Вечеря: "Вечері", Салати: "Салати", Супи: "Супи", Десерти: "Десерти" };
+const pageSize = 6;
+
+function Recipes() {
+  useSeo({ title: "Усі рецепти: пошук страв на FoodUA", description: "Переглядай домашні рецепти, шукай страви за назвою, категорією, часом приготування та складністю.", path: "/recipes" });
+  const [searchParams] = useSearchParams();
+  const requestedCategory = searchParams.get("category");
+  const [category, setCategory] = useState(categories.includes(requestedCategory) ? requestedCategory : "Усі");
+  const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [maxCookingTime, setMaxCookingTime] = useState("");
+  const [difficulty, setDifficulty] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
+  const [recipes, setRecipes] = useState([]);
+  const [pageCount, setPageCount] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    getRecipes({ page, limit: pageSize, sort, search: debouncedQuery || undefined, category: category === "Усі" ? undefined : category, maxCookingTime: maxCookingTime || undefined, difficulty: difficulty || undefined }, { summary: true })
+      .then((result) => {
+        if (!active) return;
+        setRecipes(result.recipes);
+        setPageCount(result.pagination?.pages || 0);
+        setTotal(result.pagination?.total || 0);
+      })
+      .catch((requestError) => { if (active) setError(getApiError(requestError)); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [category, page, sort, debouncedQuery, maxCookingTime, difficulty, retry]);
+
+  const changeCategory = (item) => { setCategory(item); setPage(1); };
+  const changeQuery = (value) => { setQuery(value); setPage(1); };
+  const changeSort = (value) => { setSort(value); setPage(1); };
+  const clearFilters = () => { setCategory("Усі"); setQuery(""); setDebouncedQuery(""); setMaxCookingTime(""); setDifficulty(""); setPage(1); };
+  const hasFilters = category !== "Усі" || query || maxCookingTime || difficulty;
+
+  return (
+    <main className="recipes-page">
+      <section className="recipes container">
+        <div className="recipes__heading">
+          <div><span className="recipes__eyebrow">Натхнення для кухні</span><h1>Усі рецепти</h1></div>
+          <div className="recipes__controls">
+            <label className="recipes__search-wrap"><span aria-hidden="true">⌕</span><input className="recipes__search" type="search" value={query} onChange={(event) => changeQuery(event.target.value)} placeholder="Знайти рецепт…" aria-label="Знайти рецепт" /></label>
+            <label className="recipes__sort-label"><span>Сортувати:</span><select className="recipes__sort" value={sort} onChange={(event) => changeSort(event.target.value)} aria-label="Сортування рецептів"><option value="newest">Найновіші</option><option value="popular">Популярні</option><option value="quickest">Спочатку швидкі</option><option value="name">За назвою</option></select></label>
+          </div>
+        </div>
+        <div className="recipes__filters" aria-label="Категорії рецептів">
+          {categories.map((item) => <button key={item} className={`recipes__filter${category === item ? " is-active" : ""}`} onClick={() => changeCategory(item)}>{categoryLabels[item]}</button>)}
+        </div>
+        <div className="recipes__advanced-filters" aria-label="Додаткові фільтри">
+          <label><span>Час приготування</span><select value={maxCookingTime} onChange={(event) => { setMaxCookingTime(event.target.value); setPage(1); }}><option value="">Будь-який</option><option value="15">До 15 хв</option><option value="30">До 30 хв</option><option value="45">До 45 хв</option><option value="60">До 60 хв</option></select></label>
+          <label><span>Складність</span><select value={difficulty} onChange={(event) => { setDifficulty(event.target.value); setPage(1); }}><option value="">Будь-яка</option><option value="Легка">Легка</option><option value="Середня">Середня</option><option value="Складна">Складна</option></select></label>
+          {hasFilters && <button className="recipes__clear" onClick={clearFilters}>Скинути фільтри&nbsp; ×</button>}
+        </div>
+        <div className="recipes__category-pages"><span>Окремі добірки:</span><Link to="/recipes/salaty">Салати</Link><Link to="/recipes/deserty">Десерти</Link><Link to="/recipes/supy">Супи</Link></div>
+        <p className="recipes__count">{loading ? "Завантажуємо рецепти…" : `Показано ${total ? (page - 1) * pageSize + 1 : 0}–${Math.min(page * pageSize, total)} із ${total} рецептів`}</p>
+        {error ? <div className="recipes__error" role="alert"><b>Не вдалося завантажити каталог</b><span>{error}</span><button onClick={() => setRetry((current) => current + 1)}>Спробувати ще раз</button></div> : loading ? <div className="recipes__loading" aria-live="polite">Завантажуємо смачні ідеї…</div> : recipes.length ? <div className="recipes__grid">{recipes.map((recipe) => (
+          <Link className="recipe-card" to={`/recipes/${recipe.slug || recipe.id}`} key={recipe.id}>
+            <img {...responsiveImage(recipe.image, "(max-width: 520px) 100vw, (max-width: 760px) 50vw, 33vw")} alt={recipe.name} width="720" height="480" loading="lazy" decoding="async" />
+            <div className="recipe-card__body"><span className="recipe-card__category">{recipe.category}</span><h2>{recipe.name}</h2><p>{recipe.description}</p><div className="recipe-card__meta"><span>◷ {recipe.time} хв</span><span>{recipe.rating ? `★ ${recipe.rating}` : "Ще без оцінок"}</span></div></div>
+          </Link>
+        ))}</div> : <p className="recipes__empty">За цим запитом рецептів не знайдено. Спробуй змінити пошук.</p>}
+        {!error && pageCount > 1 && <nav className="recipes__pagination" aria-label="Сторінки каталогу"><button className="recipes__page-button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1}>← <span>Назад</span></button><div className="recipes__page-numbers">{Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => <button key={pageNumber} className={`recipes__page-number${page === pageNumber ? " is-current" : ""}`} onClick={() => setPage(pageNumber)} aria-current={page === pageNumber ? "page" : undefined}>{pageNumber}</button>)}</div><button className="recipes__page-button" onClick={() => setPage((current) => Math.min(pageCount, current + 1))} disabled={page === pageCount}><span>Далі</span> →</button></nav>}
+      </section>
+    </main>
+  );
+}
+
+export default Recipes;
