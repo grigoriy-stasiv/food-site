@@ -12,6 +12,7 @@
 .admin-sidebar button > span { width: 20px; color: #a27859; font-size: 16px; text-align: center; }
 .admin-sidebar button:hover, .admin-sidebar button.is-active { background: #fff3e6; color: var(--color-primary); font-weight: 700; }
 .admin-sidebar button small { margin-left: auto; color: var(--color-primary); font-size: 10px; }
+.admin-sidebar button small.admin-badge { display: grid; min-width: 19px; height: 19px; place-items: center; padding: 0 5px; border-radius: 20px; background: var(--color-primary); color: white; font-size: 9px; font-weight: 700; }
 .admin-content { min-height: 400px; padding: 22px; }
 .admin-content__heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
 .admin-content__heading h2 { margin-top: 5px; font-size: 25px; }

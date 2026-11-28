@@ -111,6 +111,16 @@ export async function getAnalytics(days = 30) {
   return data;
 }
 
+export async function getAdminNotifications() {
+  const { data } = await api.get("/admin/notifications");
+  return data;
+}
+
+export async function markAdminUsersViewed() {
+  const { data } = await api.post("/admin/notifications/users/viewed");
+  return data;
+}
+
 export async function recordPageView(path) {
   await api.post("/analytics/views", { path });
 }

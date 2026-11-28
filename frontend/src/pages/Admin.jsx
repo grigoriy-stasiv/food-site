@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   createCategory, createRecipe, deleteCategory, deleteRecipe, deleteReview,
-  getAnalytics, getApiError, getCategories, getRecipes, getReviews, getUsers,
+  getAdminNotifications, getAnalytics, getApiError, getCategories, getRecipes, getReviews, getUsers, markAdminUsersViewed,
   updateCategory, updateRecipe, updateReviewStatus, uploadImage,
 } from "../services/recipeService";
 import { getAuthError, refreshCurrentUser } from "../services/authService";
@@ -183,6 +183,7 @@ function Admin() {
   const [userSearch, setUserSearch] = useState("");
   const [analytics, setAnalytics] = useState(null);
   const [analyticsDays, setAnalyticsDays] = useState(30);
+  const [notifications, setNotifications] = useState({ newUsers: 0, pendingReviews: 0 });
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
@@ -192,6 +193,22 @@ function Admin() {
       .finally(() => { if (active) setAuthLoading(false); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (user?.role !== "admin") return undefined;
+    let active = true;
+    const refreshNotifications = () => {
+      getAdminNotifications().then((result) => {
+        if (active) setNotifications(result);
+      }).catch(() => {});
+    };
+    refreshNotifications();
+    const interval = window.setInterval(refreshNotifications, 30000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [user]);
 
   useEffect(() => {
     if (user?.role !== "admin") return undefined;
@@ -251,14 +268,25 @@ function Admin() {
   }
 
   async function moderateReview(review, status) {
-    try { await updateReviewStatus(review._id, status); setNotice(`Статус відгуку: ${statusNames[status].toLowerCase()}.`); setReload((value) => value + 1); }
+    try { await updateReviewStatus(review._id, status); getAdminNotifications().then(setNotifications).catch(() => {}); setNotice(`Статус відгуку: ${statusNames[status].toLowerCase()}.`); setReload((value) => value + 1); }
     catch (requestError) { setError(getApiError(requestError)); }
   }
 
   async function removeReview(review) {
     if (!window.confirm("Видалити цей відгук?")) return;
-    try { await deleteReview(review._id); setNotice("Відгук видалено."); setReload((value) => value + 1); }
+    try { await deleteReview(review._id); getAdminNotifications().then(setNotifications).catch(() => {}); setNotice("Відгук видалено."); setReload((value) => value + 1); }
     catch (requestError) { setError(getApiError(requestError)); }
+  }
+
+  async function openAdminTab(tabId) {
+    setActiveTab(tabId);
+    setError("");
+    setNotice("");
+    if (tabId === "users") {
+      setNotifications((current) => ({ ...current, newUsers: 0 }));
+      try { setNotifications(await markAdminUsersViewed()); }
+      catch (requestError) { setError(getApiError(requestError)); }
+    }
   }
 
   if (authLoading) return <main className="admin-page"><div className="container admin-status">Перевіряємо доступ…</div></main>;
@@ -268,7 +296,7 @@ function Admin() {
   const currentTab = tabs.find((tab) => tab.id === activeTab);
   return <main className="admin-page"><div className="container admin-shell">
     <header className="admin-heading"><div><span className="admin-eyebrow">FoodUA · керування</span><h1>Адмін-панель</h1><p>Вітаємо, {user.name}. Керуйте вмістом сайту.</p></div><span className="admin-role">Адміністратор</span></header>
-    <div className="admin-layout"><nav className="admin-sidebar" aria-label="Розділи адмін-панелі">{tabs.map((tab) => <button className={activeTab === tab.id ? "is-active" : ""} onClick={() => { setActiveTab(tab.id); setError(""); setNotice(""); }} key={tab.id}><span>{tab.icon}</span>{tab.label}{tab.id === "reviews" && <small>{reviews.filter((item) => item.status === "pending").length || ""}</small>}</button>)}</nav>
+    <div className="admin-layout"><nav className="admin-sidebar" aria-label="Розділи адмін-панелі">{tabs.map((tab) => <button className={activeTab === tab.id ? "is-active" : ""} onClick={() => openAdminTab(tab.id)} key={tab.id}><span>{tab.icon}</span>{tab.label}{tab.id === "users" && notifications.newUsers > 0 && <small className="admin-badge" aria-label={`${notifications.newUsers} нових реєстрацій`}>{notifications.newUsers}</small>}{tab.id === "reviews" && notifications.pendingReviews > 0 && <small className="admin-badge" aria-label={`${notifications.pendingReviews} відгуків очікують модерації`}>{notifications.pendingReviews}</small>}</button>)}</nav>
       <section className="admin-content"><div className="admin-content__heading"><div><span className="admin-eyebrow">Робочий простір</span><h2>{currentTab.label}</h2></div>{activeTab === "recipes" && <button className="admin-button" onClick={() => { setEditingRecipe(null); setEditorError(""); setRecipeEditorOpen(true); }}>＋ Додати рецепт</button>}{activeTab === "categories" && <button className="admin-button" onClick={() => { setEditingCategory(null); setEditorError(""); setCategoryEditorOpen(true); }}>＋ Створити категорію</button>}{activeTab === "reviews" && <select className="admin-filter" value={reviewStatus} onChange={(event) => setReviewStatus(event.target.value)}><option value="pending">На розгляді</option><option value="approved">Опубліковані</option><option value="rejected">Відхилені</option><option value="">Усі відгуки</option></select>}{activeTab === "users" && <input className="admin-search" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="Пошук користувача…" />}</div>
         {notice && <p className="admin-notice" role="status">{notice}</p>}{error && <p className="admin-error" role="alert">{error}</p>}
         {loading ? <div className="admin-empty">Завантажуємо дані…</div> : <>
