@@ -10,7 +10,8 @@
     "start": "node src/server.js",
     "dev": "node src/server.js",
     "seed": "node src/scripts/seedRecipes.js",
-    "promote-admin": "node src/scripts/promoteAdmin.js"
+    "promote-admin": "node src/scripts/promoteAdmin.js",
+    "reset-admin-password": "node src/scripts/resetAdminPassword.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
