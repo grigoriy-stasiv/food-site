@@ -29,7 +29,9 @@ export function useSeo({ title, description, path, image, noIndex = false }) {
     setMeta("name", "twitter:image", shareImage);
     setMeta("name", "twitter:image:alt", title);
 
-    const configuredBase = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/+$/, "");
+    const configuredSiteUrl = import.meta.env.VITE_SITE_URL;
+    const isPlaceholderSiteUrl = configuredSiteUrl && /your-domain\.com|foodua\.example/i.test(configuredSiteUrl);
+    const configuredBase = (configuredSiteUrl && !isPlaceholderSiteUrl ? configuredSiteUrl : window.location.origin).replace(/\/+$/, "");
     const canonicalUrl = new URL(path || window.location.pathname, `${configuredBase}/`).href;
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) {
