@@ -27,7 +27,10 @@ function AuthForm({ mode }) {
       const user = registering
         ? await registerUser({ name, email, password })
         : await loginUser({ email, password });
-      navigate(user.role === "admin" ? "/admin" : "/recipes", { replace: true });
+      const destination = user.role === "admin"
+        ? "/admin"
+        : registering ? "/recipes" : "/";
+      navigate(destination, { replace: true });
     } catch (requestError) {
       setError(getAuthError(requestError));
     } finally {

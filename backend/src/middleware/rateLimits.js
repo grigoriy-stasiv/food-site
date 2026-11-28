@@ -34,3 +34,9 @@ export const uploadRateLimiter = limiter({
   limit: 20,
   message: "Забагато завантажень. Спробуй пізніше.",
 });
+
+export const viewRateLimiter = limiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  message: "Забагато подій перегляду. Спробуй пізніше.",
+});

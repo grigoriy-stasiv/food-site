@@ -15,6 +15,17 @@
 .recipe-save button { padding: 9px 13px; border: 1px solid var(--color-primary); border-radius: 6px; color: var(--color-primary); background: white; font-size: 11px; font-weight: 700; cursor: pointer; }
 .recipe-save button:disabled { opacity: .6; cursor: wait; }
 .recipe-save span { color: var(--color-text-light); font-size: 10px; }
+.recipe-reaction { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 32px; padding: 17px 20px; border: 1px solid #eee2d6; border-radius: 8px; background: #fffaf5; }
+.recipe-reaction__copy > span { color: var(--color-primary); font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.recipe-reaction__copy h2 { margin-top: 4px; font-size: 17px; }
+.recipe-reaction__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.recipe-reaction__buttons button { display: flex; align-items: center; gap: 7px; min-height: 39px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 6px; background: white; color: var(--color-text); font: 600 10px var(--font-body); cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+.recipe-reaction__buttons button:hover, .recipe-reaction__buttons button.is-selected { border-color: var(--color-primary); background: #fff1e5; color: var(--color-primary); }
+.recipe-reaction__buttons button:disabled { opacity: .6; cursor: wait; }
+.recipe-reaction__buttons button > span:first-child { font-size: 15px; }
+.recipe-reaction__buttons button > b { min-width: 12px; font-size: 11px; }
+.recipe-reaction > p { flex-basis: 100%; min-height: 12px; color: var(--color-text-light); font-size: 9px; }
+.recipe-reaction > p a { color: var(--color-primary); font-weight: 700; }
 .recipe-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--color-border); border-radius: 8px; background: white; }
 .recipe-facts > div { display: grid; grid-template-columns: 23px 1fr; align-items: center; column-gap: 6px; padding: 12px; }
 .recipe-facts > div:nth-child(odd) { border-right: 1px solid #f0e8df; }
@@ -89,4 +100,4 @@
 .recipe-detail__missing { padding-top: 50px; padding-bottom: 50px; }
 .recipe-detail__missing h1 { margin-bottom: 12px; }
 @media (max-width: 760px) { .recipe-intro { grid-template-columns: 1fr; gap: 18px; } .recipe-intro__image { height: 270px; grid-row: 1; } .recipe-detail__layout { grid-template-columns: 1fr; } .recipe-nutrition { flex-wrap: wrap; gap: 13px; } .recipe-reviews__content { grid-template-columns: 1fr; } }
-@media (max-width: 520px) { .recipe-detail { padding-top: 26px; } .recipe-intro__image { height: 220px; } .recipe-intro h1 { font-size: 34px; } .recipe-panel { padding: 17px; } .recipe-nutrition { align-items: center; } .recipe-nutrition__divider { display: none; } .recipe-nutrition > div { min-width: calc(100% - 55px); } .recipe-section-heading h2 { font-size: 25px; } .similar-recipes__grid { grid-template-columns: 1fr; } .similar-card img { height: 190px; } }
+@media (max-width: 520px) { .recipe-detail { padding-top: 26px; } .recipe-intro__image { height: 220px; } .recipe-intro h1 { font-size: 34px; } .recipe-panel { padding: 17px; } .recipe-nutrition { align-items: center; } .recipe-nutrition__divider { display: none; } .recipe-nutrition > div { min-width: calc(100% - 55px); } .recipe-section-heading h2 { font-size: 25px; } .similar-recipes__grid { grid-template-columns: 1fr; } .similar-card img { height: 190px; } .recipe-reaction { align-items: start; flex-direction: column; padding: 15px; } .recipe-reaction__buttons { width: 100%; } .recipe-reaction__buttons button { flex: 1; justify-content: center; padding: 0 8px; } }

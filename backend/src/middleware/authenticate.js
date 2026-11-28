@@ -21,6 +21,20 @@ export async function authenticate(req, res, next) {
   return next();
 }
 
+export async function optionalAuthenticate(req, _res, next) {
+  const authorization = req.get("authorization") || "";
+  const [scheme, token] = authorization.split(" ");
+  if (scheme !== "Bearer" || !token) return next();
+
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    req.user = await User.findById(payload.sub).select("name email role");
+  } catch {
+    req.user = null;
+  }
+  return next();
+}
+
 export function authorizeRoles(...roles) {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {

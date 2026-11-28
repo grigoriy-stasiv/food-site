@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
 import Home from "./pages/Home";
 import Recipes from "./pages/Recipes";
 import RecipeDetails from "./pages/RecipeDetails";
@@ -9,10 +10,26 @@ import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import { recordPageView } from "./services/recipeService";
+
+function ViewTracker() {
+  const { pathname } = useLocation();
+  const lastPath = useRef("");
+
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) return;
+    recordPageView(pathname).catch(() => {});
+  }, [pathname]);
+
+  return null;
+}
 
 function App() {
   return (
     <BrowserRouter>
+      <ViewTracker />
       <Header />
 
       <Routes>

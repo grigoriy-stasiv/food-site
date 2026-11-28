@@ -25,7 +25,7 @@ function Hero() {
 
         <div className="hero__image">
           <img
-            {...responsiveImage("https://images.unsplash.com/photo-1547592180-85f173990554", "(max-width: 768px) 100vw, 50vw")}
+            {...responsiveImage("https://images.unsplash.com/photo-1547592180-85f173990554", "(max-width: 900px) 100vw, 60vw")}
             alt="Смачна домашня їжа"
             width="900"
             height="600"

@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+const defaultShareImage = "https://images.unsplash.com/photo-1547592180-85f173990554?fit=crop&crop=entropy&w=1200&h=630&q=85&fm=jpg";
+
 function setMeta(attribute, key, content) {
   let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
   if (!element) {
@@ -10,7 +12,7 @@ function setMeta(attribute, key, content) {
   element.setAttribute("content", content);
 }
 
-export function useSeo({ title, description, path, noIndex = false }) {
+export function useSeo({ title, description, path, image, noIndex = false }) {
   useEffect(() => {
     document.title = title;
     setMeta("name", "description", description);
@@ -18,6 +20,14 @@ export function useSeo({ title, description, path, noIndex = false }) {
     setMeta("property", "og:type", "website");
     setMeta("property", "og:title", title);
     setMeta("property", "og:description", description);
+    const shareImage = image || defaultShareImage;
+    setMeta("property", "og:image", shareImage);
+    setMeta("property", "og:image:alt", title);
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", title);
+    setMeta("name", "twitter:description", description);
+    setMeta("name", "twitter:image", shareImage);
+    setMeta("name", "twitter:image:alt", title);
 
     const configuredBase = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/+$/, "");
     const canonicalUrl = new URL(path || window.location.pathname, `${configuredBase}/`).href;
@@ -29,5 +39,5 @@ export function useSeo({ title, description, path, noIndex = false }) {
     }
     canonical.href = canonicalUrl;
     setMeta("property", "og:url", canonicalUrl);
-  }, [title, description, path, noIndex]);
+  }, [title, description, path, image, noIndex]);
 }

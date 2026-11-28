@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { createReview, getApiError, getRecipe, getRecipes, getUserProfile, removeSavedRecipe, saveRecipe } from "../services/recipeService";
+import { createReview, getApiError, getRecipe, getRecipeReactions, getRecipes, getUserProfile, removeSavedRecipe, saveRecipe, setRecipeReaction } from "../services/recipeService";
 import { getCurrentUser, getAuthError } from "../services/authService";
 import { useSeo } from "../hooks/useSeo";
 import { responsiveImage } from "../utils/responsiveImage";
@@ -21,10 +21,13 @@ function RecipeDetails() {
   const [reviewError, setReviewError] = useState("");
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [user, setUser] = useState(() => getCurrentUser());
-  useSeo({ title: recipe ? `${recipe.name}: рецепт з фото та покроковим приготуванням | FoodUA` : "Рецепт | FoodUA", description: recipe ? `${recipe.description} Інгредієнти, час приготування та покроковий рецепт ${recipe.name} на FoodUA.` : "Домашні рецепти з фото та покроковим приготуванням на FoodUA.", path: `/recipes/${recipe?.slug || id}` });
+  useSeo({ title: recipe ? `${recipe.name}: рецепт з фото та покроковим приготуванням | FoodUA` : "Рецепт | FoodUA", description: recipe ? `${recipe.description} Інгредієнти, час приготування та покроковий рецепт ${recipe.name} на FoodUA.` : "Домашні рецепти з фото та покроковим приготуванням на FoodUA.", image: recipe?.image, path: `/recipes/${recipe?.slug || id}` });
   const [isSaved, setIsSaved] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveBusy, setSaveBusy] = useState(false);
+  const [reactions, setReactions] = useState({ likes: 0, dislikes: 0, userReaction: null });
+  const [reactionBusy, setReactionBusy] = useState(false);
+  const [reactionMessage, setReactionMessage] = useState("");
   useEffect(() => {
     const syncUser = () => setUser(getCurrentUser());
     window.addEventListener("foodua:authchange", syncUser);
@@ -37,9 +40,14 @@ function RecipeDetails() {
     setRecipe(null);
     setReviews([]);
     setReviewMessage("");
+    setReactions({ likes: 0, dislikes: 0, userReaction: null });
+    setReactionMessage("");
     getRecipe(id).then(async (result) => {
       if (!active) return;
       setRecipe(result.recipe);
+      getRecipeReactions(result.recipe.id).then((summary) => {
+        if (active) setReactions(summary);
+      }).catch(() => {});
       if (getCurrentUser()) {
         try {
           const profile = await getUserProfile();
@@ -133,6 +141,25 @@ function RecipeDetails() {
     finally { setSaveBusy(false); }
   };
 
+  const chooseReaction = async (reaction) => {
+    if (!user) {
+      setReactionMessage("Увійди, щоб оцінити рецепт.");
+      return;
+    }
+    const nextReaction = reactions.userReaction === reaction ? null : reaction;
+    setReactionBusy(true);
+    setReactionMessage("");
+    try {
+      const summary = await setRecipeReaction(recipe.id, nextReaction);
+      setReactions(summary);
+      setReactionMessage(nextReaction ? "Дякуємо за оцінку!" : "Твою оцінку прибрано.");
+    } catch (requestError) {
+      setReactionMessage(getAuthError(requestError));
+    } finally {
+      setReactionBusy(false);
+    }
+  };
+
   return (
     <main className="recipe-detail">
       <div className="container recipe-detail__container">
@@ -140,6 +167,15 @@ function RecipeDetails() {
         <section className="recipe-intro">
           <div className="recipe-intro__copy"><span className="recipe-intro__category">{recipe.category}</span><h1>{recipe.name}</h1><p>{recipe.description}</p><p className="recipe-intro__author">Автор: FoodUA</p><div className="recipe-intro__rating"><span aria-label={`Рейтинг ${currentRating} з 5`}>★★★★★</span><b>{currentRating}</b><a href="#reviews">({recipe.reviewsCount || reviews.length} відгуки)</a></div>{user && <div className="recipe-save"><button type="button" onClick={toggleSaved} disabled={saveBusy}>{saveBusy ? "Зберігаємо…" : isSaved ? "♥ Збережено" : "♡ Зберегти рецепт"}</button><span aria-live="polite">{saveMessage}</span></div>}<div className="recipe-facts"><div><span>◷</span><small>Час</small><b>{recipe.time} хв</b>{recipe.prepTime != null && recipe.cookTime != null && <small>Підготовка: {recipe.prepTime} хв · приготування: {recipe.cookTime} хв</small>}</div><div><span>♧</span><small>Порції</small><b>{recipe.servings ?? 2} порції</b></div><div><span>♨</span><small>Складність</small><b>{recipe.difficulty ?? "Легка"}</b></div><div><span>♡</span><small>Калорійність</small><b>{recipe.calories ?? "—"}{recipe.calories != null ? " ккал" : ""}</b></div></div></div>
           <img className="recipe-intro__image" {...responsiveImage(recipe.image, "(max-width: 760px) 100vw, 50vw")} alt={recipe.name} width="900" height="650" fetchPriority="high" decoding="async" />
+        </section>
+
+        <section className="recipe-reaction" aria-label="Оцінка рецепта">
+          <div className="recipe-reaction__copy"><span>Твоя думка важлива</span><h2>Чи сподобався рецепт?</h2></div>
+          <div className="recipe-reaction__buttons">
+            <button type="button" className={reactions.userReaction === "like" ? "is-selected" : ""} aria-pressed={reactions.userReaction === "like"} onClick={() => chooseReaction("like")} disabled={reactionBusy}><span aria-hidden="true">👍</span><b>{reactions.likes}</b><span>Подобається</span></button>
+            <button type="button" className={reactions.userReaction === "dislike" ? "is-selected" : ""} aria-pressed={reactions.userReaction === "dislike"} onClick={() => chooseReaction("dislike")} disabled={reactionBusy}><span aria-hidden="true">👎</span><b>{reactions.dislikes}</b><span>Не сподобався</span></button>
+          </div>
+          <p aria-live="polite">{!user && <><Link to="/login">Увійди</Link>, щоб оцінити рецепт. </>}{reactionMessage}</p>
         </section>
 
         {recipe.ingredients?.length && recipe.steps?.length ? <>

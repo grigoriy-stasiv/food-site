@@ -13,7 +13,7 @@ function RecipeCategory() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  useSeo({ title: category ? `${category.name}: домашні рецепти | FoodUA` : "Категорія рецептів | FoodUA", description: category ? `${category.description} Добірка рецептів ${category.name.toLocaleLowerCase("uk")} з фото та покроковим приготуванням.` : "Переглядай категорії домашніх рецептів на FoodUA.", path: `/recipes/${slug}` });
+  useSeo({ title: category ? `${category.name}: домашні рецепти | FoodUA` : "Категорія рецептів | FoodUA", description: category ? `${category.description} Добірка рецептів ${category.name.toLocaleLowerCase("uk")} з фото та покроковим приготуванням.` : "Переглядай категорії домашніх рецептів на FoodUA.", image: category?.image, path: `/recipes/${slug}` });
 
   useEffect(() => {
     let active = true;

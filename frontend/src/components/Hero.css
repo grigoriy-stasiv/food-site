@@ -7,9 +7,9 @@
 
 .hero__content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
   align-items: center;
-  gap: 50px;
+  gap: 36px;
 }
 
 .hero__label {
@@ -60,7 +60,7 @@
   border-radius: 20px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .hero { padding: 42px 0; }
   .hero__content { gap: 26px; }
   .hero__content {

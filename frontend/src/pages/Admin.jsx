@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   createCategory, createRecipe, deleteCategory, deleteRecipe, deleteReview,
-  getApiError, getCategories, getRecipes, getReviews, getUsers,
+  getAnalytics, getApiError, getCategories, getRecipes, getReviews, getUsers,
   updateCategory, updateRecipe, updateReviewStatus, uploadImage,
 } from "../services/recipeService";
 import { getAuthError, refreshCurrentUser } from "../services/authService";
@@ -14,8 +14,60 @@ const tabs = [
   { id: "categories", label: "Категорії", icon: "◈" },
   { id: "users", label: "Користувачі", icon: "♙" },
   { id: "reviews", label: "Відгуки", icon: "☆" },
+  { id: "stats", label: "Статистика", icon: "↗" },
 ];
 const statusNames = { pending: "На розгляді", approved: "Опублікований", rejected: "Відхилений" };
+const numberFormat = new Intl.NumberFormat("uk-UA");
+
+function AnalyticsTrend({ title, metric, daily, color }) {
+  const values = daily.map((item) => item[metric]);
+  const max = Math.max(1, ...values);
+  const points = values.map((value, index) => {
+    const x = values.length < 2 ? 320 : 12 + (index / (values.length - 1)) * 616;
+    const y = 108 - (value / max) * 92;
+    return `${x},${y}`;
+  }).join(" ");
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const firstDate = daily[0]?.date?.slice(5).replace("-", ".") || "";
+  const lastDate = daily.at(-1)?.date?.slice(5).replace("-", ".") || "";
+
+  return <section className="admin-trend">
+    <div className="admin-trend__heading"><div><span>{title}</span><strong>{numberFormat.format(total)}</strong></div><small>за обраний період</small></div>
+    <svg viewBox="0 0 640 120" role="img" aria-label={`${title}: ${numberFormat.format(total)} за період`} preserveAspectRatio="none">
+      <line x1="12" y1="108" x2="628" y2="108" stroke="#eee5dc" strokeWidth="1" />
+      <polyline points={points} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+    <div className="admin-trend__dates"><span>{firstDate}</span><span>{lastDate}</span></div>
+  </section>;
+}
+
+function AnalyticsDashboard({ analytics, days, onDaysChange }) {
+  const totals = analytics.totals;
+  const cards = [
+    ["Перегляди сторінок", totals.pageViews, "З моменту запуску статистики"],
+    ["Перегляди рецептів", totals.recipeViews, "З моменту запуску статистики"],
+    ["Користувачі", totals.users, "Усього зареєстровано"],
+    ["Рецепти", totals.recipes, "Опубліковано в каталозі"],
+    ["Відгуки", totals.reviews, "Усього надіслано"],
+    ["Лайки", totals.likes, "Оцінки всіх рецептів"],
+    ["Дизлайки", totals.dislikes, "Оцінки всіх рецептів"],
+    ["Збереження рецептів", totals.savedRecipes, "Додано до профілів"],
+  ];
+
+  return <div className="admin-analytics">
+    <div className="admin-analytics__toolbar"><p>Перегляди почали рахуватися після запуску цієї статистики.</p><label>Період<select value={days} onChange={(event) => onDaysChange(Number(event.target.value))}><option value="7">7 днів</option><option value="30">30 днів</option><option value="90">90 днів</option></select></label></div>
+    <div className="admin-stat-grid">{cards.map(([label, value, detail]) => <article className="admin-stat-card" key={label}><span>{label}</span><strong>{numberFormat.format(value)}</strong><small>{detail}</small></article>)}</div>
+    <div className="admin-trend-grid">
+      <AnalyticsTrend title="Перегляди сторінок" metric="pageViews" daily={analytics.daily} color="#a95224" />
+      <AnalyticsTrend title="Перегляди рецептів" metric="recipeViews" daily={analytics.daily} color="#6f8050" />
+      <AnalyticsTrend title="Нові реєстрації" metric="registrations" daily={analytics.daily} color="#c28a45" />
+      <AnalyticsTrend title="Нові відгуки" metric="reviews" daily={analytics.daily} color="#8b6a9e" />
+    </div>
+    <section className="admin-popular"><div className="admin-popular__heading"><div><span className="admin-eyebrow">Попит аудиторії</span><h3>Найпопулярніші рецепти</h3></div><small>за обраний період</small></div>
+      {analytics.popularRecipes.length ? <div className="admin-popular__list">{analytics.popularRecipes.map(({ recipe, views }) => <article className="admin-popular__row" key={recipe.slug}>{recipe.image && <img src={recipe.image} alt="" loading="lazy" />}<b>{recipe.name}</b><span>{numberFormat.format(views)} переглядів</span></article>)}</div> : <p className="admin-empty">Поки немає переглядів рецептів за цей період.</p>}
+    </section>
+  </div>;
+}
 
 function RecipeEditor({ recipe, categories, onSave, onCancel, busy, error }) {
   const [ingredients, setIngredients] = useState((recipe?.ingredients || []).join("\n"));
@@ -129,6 +181,8 @@ function Admin() {
   const [categoryEditorOpen, setCategoryEditorOpen] = useState(false);
   const [reviewStatus, setReviewStatus] = useState("pending");
   const [userSearch, setUserSearch] = useState("");
+  const [analytics, setAnalytics] = useState(null);
+  const [analyticsDays, setAnalyticsDays] = useState(30);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
@@ -149,9 +203,10 @@ function Admin() {
     if (activeTab === "categories") request = getCategories().then((result) => { if (active) setCategories(result); });
     if (activeTab === "users") request = getUsers({ limit: 100, search: userSearch.trim() || undefined }).then((result) => { if (active) setUsers(result.users || []); });
     if (activeTab === "reviews") request = getReviews({ limit: 100, status: reviewStatus || undefined }).then((result) => { if (active) setReviews(result.reviews || []); });
+    if (activeTab === "stats") request = getAnalytics(analyticsDays).then((result) => { if (active) setAnalytics(result); });
     request.catch((requestError) => { if (active) setError(getApiError(requestError)); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [activeTab, user, reload, reviewStatus, userSearch]);
+  }, [activeTab, user, reload, reviewStatus, userSearch, analyticsDays]);
 
   async function saveRecipe(data) {
     setSaving(true);
@@ -217,6 +272,7 @@ function Admin() {
       <section className="admin-content"><div className="admin-content__heading"><div><span className="admin-eyebrow">Робочий простір</span><h2>{currentTab.label}</h2></div>{activeTab === "recipes" && <button className="admin-button" onClick={() => { setEditingRecipe(null); setEditorError(""); setRecipeEditorOpen(true); }}>＋ Додати рецепт</button>}{activeTab === "categories" && <button className="admin-button" onClick={() => { setEditingCategory(null); setEditorError(""); setCategoryEditorOpen(true); }}>＋ Створити категорію</button>}{activeTab === "reviews" && <select className="admin-filter" value={reviewStatus} onChange={(event) => setReviewStatus(event.target.value)}><option value="pending">На розгляді</option><option value="approved">Опубліковані</option><option value="rejected">Відхилені</option><option value="">Усі відгуки</option></select>}{activeTab === "users" && <input className="admin-search" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="Пошук користувача…" />}</div>
         {notice && <p className="admin-notice" role="status">{notice}</p>}{error && <p className="admin-error" role="alert">{error}</p>}
         {loading ? <div className="admin-empty">Завантажуємо дані…</div> : <>
+          {activeTab === "stats" && analytics && <AnalyticsDashboard analytics={analytics} days={analyticsDays} onDaysChange={setAnalyticsDays} />}
           {activeTab === "recipes" && <div className="admin-list">{recipes.length ? recipes.map((recipe) => <article className="admin-row" key={recipe.id}><img src={recipe.image} alt="" /><div className="admin-row__main"><b>{recipe.name}</b><span>{recipe.category} · {recipe.time} хв · {recipe.difficulty}</span></div><div className="admin-row__actions"><button onClick={() => { setEditingRecipe(recipe); setRecipeEditorOpen(true); }}>Редагувати</button><button className="is-danger" onClick={() => removeRecipe(recipe)}>Видалити</button></div></article>) : <div className="admin-empty">Рецептів поки немає.</div>}</div>}
           {activeTab === "categories" && <div className="admin-list">{categories.length ? categories.map((category) => <article className="admin-row admin-row--category" key={category._id}><div className="admin-row__main"><b>{category.name}</b><span>/{category.slug} · {category.recipesCount} рецептів</span></div><div className="admin-row__actions"><button onClick={() => { setEditingCategory(category); setCategoryEditorOpen(true); }}>Редагувати</button><button className="is-danger" onClick={() => removeCategory(category)}>Видалити</button></div></article>) : <div className="admin-empty">Категорій поки немає.</div>}</div>}
           {activeTab === "users" && <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Користувач</th><th>Email</th><th>Роль</th><th>Реєстрація</th></tr></thead><tbody>{users.map((item) => <tr key={item._id}><td>{item.name}</td><td>{item.email}</td><td><span className={`admin-role-tag ${item.role === "admin" ? "is-admin" : ""}`}>{item.role}</span></td><td>{new Date(item.createdAt).toLocaleDateString("uk-UA")}</td></tr>)}</tbody></table>{!users.length && <div className="admin-empty">Користувачів не знайдено.</div>}</div>}

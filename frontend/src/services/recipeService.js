@@ -38,6 +38,16 @@ export async function getRecipe(id) {
   return { recipe: normalizeRecipe(data.recipe), reviews: data.reviews || [] };
 }
 
+export async function getRecipeReactions(id) {
+  const { data } = await api.get(`/recipes/${encodeURIComponent(id)}/reactions`);
+  return data;
+}
+
+export async function setRecipeReaction(id, reaction) {
+  const { data } = await api.put(`/recipes/${encodeURIComponent(id)}/reaction`, { reaction });
+  return data;
+}
+
 export async function getCategories() {
   const { data } = await api.get("/categories");
   return data.categories || [];
@@ -94,6 +104,15 @@ export async function updateReviewStatus(id, status) {
 
 export async function deleteReview(id) {
   await api.delete(`/reviews/${encodeURIComponent(id)}`);
+}
+
+export async function getAnalytics(days = 30) {
+  const { data } = await api.get("/analytics", { params: { days } });
+  return data;
+}
+
+export async function recordPageView(path) {
+  await api.post("/analytics/views", { path });
 }
 
 export async function uploadImage(file) {
