@@ -167,6 +167,8 @@ function Admin() {
   const [authLoading, setAuthLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("recipes");
   const [recipes, setRecipes] = useState([]);
+  const [recipePage, setRecipePage] = useState(1);
+  const [recipePagination, setRecipePagination] = useState({ total: 0, pages: 0 });
   const [categories, setCategories] = useState([]);
   const [users, setUsers] = useState([]);
   const [reviews, setReviews] = useState([]);
@@ -216,14 +218,14 @@ function Admin() {
     setLoading(true);
     setError("");
     let request;
-    if (activeTab === "recipes") request = Promise.all([getRecipes({ limit: 100, sort: "newest" }), getCategories()]).then(([result, categoryList]) => { if (active) { setRecipes(result.recipes); setCategories(categoryList); } });
+    if (activeTab === "recipes") request = Promise.all([getRecipes({ page: recipePage, limit: 10, sort: "newest" }), getCategories()]).then(([result, categoryList]) => { if (active) { setRecipes(result.recipes); setRecipePagination(result.pagination || { total: 0, pages: 0 }); setCategories(categoryList); if (result.pagination?.pages && recipePage > result.pagination.pages) setRecipePage(result.pagination.pages); } });
     if (activeTab === "categories") request = getCategories().then((result) => { if (active) setCategories(result); });
     if (activeTab === "users") request = getUsers({ limit: 100, search: userSearch.trim() || undefined }).then((result) => { if (active) setUsers(result.users || []); });
     if (activeTab === "reviews") request = getReviews({ limit: 100, status: reviewStatus || undefined }).then((result) => { if (active) setReviews(result.reviews || []); });
     if (activeTab === "stats") request = getAnalytics(analyticsDays).then((result) => { if (active) setAnalytics(result); });
     request.catch((requestError) => { if (active) setError(getApiError(requestError)); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [activeTab, user, reload, reviewStatus, userSearch, analyticsDays]);
+  }, [activeTab, user, reload, reviewStatus, userSearch, analyticsDays, recipePage]);
 
   async function saveRecipe(data) {
     setSaving(true);
@@ -234,6 +236,7 @@ function Admin() {
       else await createRecipe(data);
       setRecipeEditorOpen(false);
       setEditingRecipe(null);
+      setRecipePage(1);
       setNotice(editingRecipe ? "Рецепт оновлено." : "Рецепт додано.");
       setReload((value) => value + 1);
     } catch (requestError) { setEditorError(getApiError(requestError)); }
@@ -242,7 +245,7 @@ function Admin() {
 
   async function removeRecipe(recipe) {
     if (!window.confirm(`Видалити рецепт «${recipe.name}»?`)) return;
-    try { await deleteRecipe(recipe.id); setNotice("Рецепт видалено."); setReload((value) => value + 1); }
+    try { await deleteRecipe(recipe.id); setNotice("Рецепт видалено."); setRecipePage(1); setReload((value) => value + 1); }
     catch (requestError) { setError(getApiError(requestError)); }
   }
 
@@ -301,7 +304,7 @@ function Admin() {
         {notice && <p className="admin-notice" role="status">{notice}</p>}{error && <p className="admin-error" role="alert">{error}</p>}
         {loading ? <div className="admin-empty">Завантажуємо дані…</div> : <>
           {activeTab === "stats" && analytics && <AnalyticsDashboard analytics={analytics} days={analyticsDays} onDaysChange={setAnalyticsDays} />}
-          {activeTab === "recipes" && <div className="admin-list">{recipes.length ? recipes.map((recipe) => <article className="admin-row" key={recipe.id}><img src={recipe.image} alt="" /><div className="admin-row__main"><b>{recipe.name}</b><span>{recipe.category} · {recipe.time} хв · {recipe.difficulty}</span></div><div className="admin-row__actions"><button onClick={() => { setEditingRecipe(recipe); setRecipeEditorOpen(true); }}>Редагувати</button><button className="is-danger" onClick={() => removeRecipe(recipe)}>Видалити</button></div></article>) : <div className="admin-empty">Рецептів поки немає.</div>}</div>}
+          {activeTab === "recipes" && <><div className="admin-list">{recipes.length ? recipes.map((recipe) => <article className="admin-row" key={recipe.id}><img src={recipe.image} alt="" /><div className="admin-row__main"><b>{recipe.name}</b><span>{recipe.category} · {recipe.time} хв · {recipe.difficulty}</span></div><div className="admin-row__actions"><button onClick={() => { setEditingRecipe(recipe); setRecipeEditorOpen(true); }}>Редагувати</button><button className="is-danger" onClick={() => removeRecipe(recipe)}>Видалити</button></div></article>) : <div className="admin-empty">Рецептів поки немає.</div>}</div>{recipePagination.pages > 1 && <nav className="admin-pagination" aria-label="Сторінки рецептів"><button onClick={() => setRecipePage((page) => Math.max(1, page - 1))} disabled={recipePage <= 1}>← Назад</button><span>Сторінка {recipePage} із {recipePagination.pages} · {recipePagination.total} рецептів · 10 на сторінці</span><button onClick={() => setRecipePage((page) => Math.min(recipePagination.pages, page + 1))} disabled={recipePage >= recipePagination.pages}>Далі →</button></nav>}</>}
           {activeTab === "categories" && <div className="admin-list">{categories.length ? categories.map((category) => <article className="admin-row admin-row--category" key={category._id}><div className="admin-row__main"><b>{category.name}</b><span>/{category.slug} · {category.recipesCount} рецептів</span></div><div className="admin-row__actions"><button onClick={() => { setEditingCategory(category); setCategoryEditorOpen(true); }}>Редагувати</button><button className="is-danger" onClick={() => removeCategory(category)}>Видалити</button></div></article>) : <div className="admin-empty">Категорій поки немає.</div>}</div>}
           {activeTab === "users" && <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Користувач</th><th>Email</th><th>Роль</th><th>Реєстрація</th></tr></thead><tbody>{users.map((item) => <tr key={item._id}><td>{item.name}</td><td>{item.email}</td><td><span className={`admin-role-tag ${item.role === "admin" ? "is-admin" : ""}`}>{item.role}</span></td><td>{new Date(item.createdAt).toLocaleDateString("uk-UA")}</td></tr>)}</tbody></table>{!users.length && <div className="admin-empty">Користувачів не знайдено.</div>}</div>}
           {activeTab === "reviews" && <div className="admin-reviews">{reviews.length ? reviews.map((review) => <article className="admin-review" key={review._id}><div className="admin-review__top"><div><b>{review.user?.name || "Користувач"}</b><span>{review.user?.email || ""} · {review.recipe?.name || "Рецепт видалено"}</span></div><span className={`admin-review__status is-${review.status}`}>{statusNames[review.status]}</span></div><div className="admin-review__rating">{"★".repeat(review.rating)}<small>{new Date(review.createdAt).toLocaleDateString("uk-UA")}</small></div><p>{review.comment}</p><div className="admin-row__actions">{review.status !== "approved" && <button onClick={() => moderateReview(review, "approved")}>Опублікувати</button>}{review.status !== "rejected" && <button onClick={() => moderateReview(review, "rejected")}>Відхилити</button>}{review.status !== "pending" && <button onClick={() => moderateReview(review, "pending")}>На розгляд</button>}<button className="is-danger" onClick={() => removeReview(review)}>Видалити</button></div></article>) : <div className="admin-empty">Відгуків у цьому фільтрі немає.</div>}</div>}

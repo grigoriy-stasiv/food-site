@@ -1,0 +1,11 @@
+.auth-required { display: grid; min-height: 55vh; place-items: center; padding: 56px 20px; background: #fff8f0; }
+.auth-required__card { width: min(100%, 560px); padding: 42px; border: 1px solid #eadfd4; border-radius: 14px; background: #fff; text-align: center; box-shadow: 0 14px 44px #57351b12; }
+.auth-required__icon { display: grid; width: 48px; height: 48px; margin: 0 auto 18px; place-items: center; border-radius: 50%; background: #fff1e3; color: #a45b2a; font-size: 22px; }
+.auth-required__eyebrow { margin-bottom: 8px; color: #a45b2a; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; }
+.auth-required h1 { margin-bottom: 12px; font-size: clamp(25px, 4vw, 34px); }
+.auth-required__description { max-width: 430px; margin: 0 auto; color: #76685e; font-size: 14px; line-height: 1.65; }
+.auth-required__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+.auth-required__primary, .auth-required__secondary { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 0 20px; border: 1px solid #8b4513; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.auth-required__primary { background: #8b4513; color: #fff; }
+.auth-required__secondary { background: #fff; color: #8b4513; }
+@media (max-width: 560px) { .auth-required__card { padding: 30px 20px; } }

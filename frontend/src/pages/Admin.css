@@ -24,6 +24,10 @@
 .admin-filter, .admin-search { min-height: 36px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 6px; background: white; color: var(--color-text); font-size: 11px; }
 .admin-search { width: min(220px, 46vw); }
 .admin-list { display: grid; }
+.admin-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #f1ece6; }
+.admin-pagination span { color: var(--color-text-light); font-size: 10px; text-align: center; }
+.admin-pagination button { min-height: 34px; padding: 0 11px; border: 1px solid var(--color-border); border-radius: 5px; background: white; color: var(--color-primary); font-size: 10px; font-weight: 700; cursor: pointer; }
+.admin-pagination button:disabled { opacity: .45; cursor: default; }
 .admin-row { display: flex; align-items: center; gap: 13px; padding: 12px 0; border-top: 1px solid #f1ece6; }
 .admin-row > img { width: 55px; height: 48px; flex: 0 0 auto; border-radius: 5px; object-fit: cover; }
 .admin-row__main { display: grid; min-width: 0; flex: 1; gap: 5px; }
