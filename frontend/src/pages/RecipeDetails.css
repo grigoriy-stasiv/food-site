@@ -15,6 +15,8 @@
 .recipe-save button { padding: 9px 13px; border: 1px solid var(--color-primary); border-radius: 6px; color: var(--color-primary); background: white; font-size: 11px; font-weight: 700; cursor: pointer; }
 .recipe-save button:disabled { opacity: .6; cursor: wait; }
 .recipe-save span { color: var(--color-text-light); font-size: 10px; }
+.recipe-save--guest { align-items: center; }
+.recipe-save--guest a { color: var(--color-primary); font-size: 10px; font-weight: 700; text-decoration: underline; }
 .recipe-reaction { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 32px; padding: 17px 20px; border: 1px solid #eee2d6; border-radius: 8px; background: #fffaf5; }
 .recipe-reaction__copy > span { color: var(--color-primary); font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .recipe-reaction__copy h2 { margin-top: 4px; font-size: 17px; }

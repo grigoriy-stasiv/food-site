@@ -11,6 +11,7 @@ import Profile from "./pages/Profile";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import RequireAuth from "./components/RequireAuth";
+import SessionTimeout from "./components/SessionTimeout";
 import { recordPageView } from "./services/recipeService";
 
 function ViewTracker() {
@@ -31,19 +32,20 @@ function App() {
   return (
     <BrowserRouter>
       <ViewTracker />
+      <SessionTimeout />
       <Header />
 
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/recipes" element={<RequireAuth><Recipes /></RequireAuth>} />
-        <Route path="/recipes/salaty" element={<RequireAuth><RecipeCategory /></RequireAuth>} />
-        <Route path="/recipes/deserty" element={<RequireAuth><RecipeCategory /></RequireAuth>} />
-        <Route path="/recipes/supy" element={<RequireAuth><RecipeCategory /></RequireAuth>} />
-        <Route path="/recipes/:id" element={<RequireAuth><RecipeDetails /></RequireAuth>} />
+        <Route path="/recipes" element={<Recipes />} />
+        <Route path="/recipes/salaty" element={<RecipeCategory />} />
+        <Route path="/recipes/deserty" element={<RecipeCategory />} />
+        <Route path="/recipes/supy" element={<RecipeCategory />} />
+        <Route path="/recipes/:id" element={<RecipeDetails />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+        <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
       </Routes>
 
       <Footer />

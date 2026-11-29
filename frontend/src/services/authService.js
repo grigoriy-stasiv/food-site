@@ -8,10 +8,13 @@ const authApi = axios.create({
 
 const TOKEN_KEY = "foodua_access_token";
 const USER_KEY = "foodua_user";
+const LAST_ACTIVITY_KEY = "foodua_last_activity";
+export const SESSION_IDLE_LIMIT_MS = 30 * 60 * 1000;
 
 function saveSession(data) {
   window.sessionStorage.setItem(TOKEN_KEY, data.token);
   window.sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
+  window.sessionStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
   window.dispatchEvent(new Event("foodua:authchange"));
   return data.user;
 }
@@ -27,14 +30,39 @@ export async function registerUser(details) {
 }
 
 export function getAccessToken() {
+  if (!hasActiveSession()) return null;
   return window.sessionStorage.getItem(TOKEN_KEY);
 }
 
 export function getCurrentUser() {
+  if (!hasActiveSession()) return null;
   try {
     return JSON.parse(window.sessionStorage.getItem(USER_KEY) || "null");
   } catch {
     return null;
+  }
+}
+
+export function hasActiveSession() {
+  const token = window.sessionStorage.getItem(TOKEN_KEY);
+  const user = window.sessionStorage.getItem(USER_KEY);
+  if (!token || !user) return false;
+  const lastActivity = Number(window.sessionStorage.getItem(LAST_ACTIVITY_KEY));
+  if (!lastActivity) {
+    // Existing sessions receive a fresh inactivity window after this update.
+    window.sessionStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+    return true;
+  }
+  if (Date.now() - lastActivity >= SESSION_IDLE_LIMIT_MS) {
+    logoutUser();
+    return false;
+  }
+  return true;
+}
+
+export function recordSessionActivity() {
+  if (window.sessionStorage.getItem(TOKEN_KEY) && window.sessionStorage.getItem(USER_KEY)) {
+    window.sessionStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
   }
 }
 
@@ -55,6 +83,7 @@ export async function refreshCurrentUser() {
 export function logoutUser() {
   window.sessionStorage.removeItem(TOKEN_KEY);
   window.sessionStorage.removeItem(USER_KEY);
+  window.sessionStorage.removeItem(LAST_ACTIVITY_KEY);
   window.dispatchEvent(new Event("foodua:authchange"));
 }
 

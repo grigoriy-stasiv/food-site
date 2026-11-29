@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { getApiError, getRecipes } from "../services/recipeService";
 import { useSeo } from "../hooks/useSeo";
 import { responsiveImage } from "../utils/responsiveImage";
+import { getCurrentUser } from "../services/authService";
 import "./Recipes.css";
 
 const categories = ["Усі", "Сніданок", "Обід", "Вечеря", "Салати", "Супи", "Десерти"];
@@ -26,6 +27,13 @@ function Recipes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [user, setUser] = useState(() => getCurrentUser());
+
+  useEffect(() => {
+    const syncUser = () => setUser(getCurrentUser());
+    window.addEventListener("foodua:authchange", syncUser);
+    return () => window.removeEventListener("foodua:authchange", syncUser);
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 250);
@@ -64,6 +72,7 @@ function Recipes() {
             <label className="recipes__sort-label"><span>Сортувати:</span><select className="recipes__sort" value={sort} onChange={(event) => changeSort(event.target.value)} aria-label="Сортування рецептів"><option value="newest">Найновіші</option><option value="popular">Популярні</option><option value="quickest">Спочатку швидкі</option><option value="name">За назвою</option></select></label>
           </div>
         </div>
+        {!user && <p className="recipes__signup-note">Рецепти відкриті для всіх. <Link to="/register">Створи акаунт</Link>, щоб зберігати улюблене та залишати відгуки.</p>}
         <div className="recipes__filters" aria-label="Категорії рецептів">
           {categories.map((item) => <button key={item} className={`recipes__filter${category === item ? " is-active" : ""}`} onClick={() => changeCategory(item)}>{categoryLabels[item]}</button>)}
         </div>
