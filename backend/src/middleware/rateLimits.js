@@ -35,6 +35,12 @@ export const uploadRateLimiter = limiter({
   message: "Забагато завантажень. Спробуй пізніше.",
 });
 
+export const recipeSubmissionRateLimiter = limiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: "За годину можна надіслати не більше 5 рецептів.",
+});
+
 export const viewRateLimiter = limiter({
   windowMs: 15 * 60 * 1000,
   limit: 120,

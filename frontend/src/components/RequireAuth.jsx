@@ -6,6 +6,7 @@ import "./RequireAuth.css";
 
 function AccessRequired() {
   const { pathname } = useLocation();
+  const returnToSubmission = pathname === "/submit-recipe" ? "?next=%2Fsubmit-recipe" : "";
   useSeo({
     title: "Увійди до акаунту | FoodUA",
     description: "Увійди до акаунту FoodUA, щоб користуватися профілем та персональними можливостями.",
@@ -21,8 +22,8 @@ function AccessRequired() {
         <h1>Увійди, щоб продовжити</h1>
         <p className="auth-required__description">Увійди або створи акаунт, щоб користуватися профілем і зберігати улюблені рецепти.</p>
         <div className="auth-required__actions">
-          <Link className="auth-required__primary" to="/login">Увійти</Link>
-          <Link className="auth-required__secondary" to="/register">Зареєструватися</Link>
+          <Link className="auth-required__primary" to={`/login${returnToSubmission}`}>Увійти</Link>
+          <Link className="auth-required__secondary" to={`/register${returnToSubmission}`}>Зареєструватися</Link>
         </div>
       </section>
     </main>

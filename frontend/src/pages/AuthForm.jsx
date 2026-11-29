@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getAuthError, loginUser, registerUser } from "../services/authService";
 import "./AuthForm.css";
 import { useSeo } from "../hooks/useSeo";
@@ -8,6 +8,7 @@ function AuthForm({ mode }) {
   const registering = mode === "register";
   useSeo({ title: `${registering ? "Реєстрація" : "Вхід"} | FoodUA`, description: "Кулінарна спільнота FoodUA: зберігай улюблені рецепти та ділися враженнями.", path: registering ? "/register" : "/login", noIndex: true });
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,9 +28,11 @@ function AuthForm({ mode }) {
       const user = registering
         ? await registerUser({ name, email, password })
         : await loginUser({ email, password });
+      const requestedDestination = searchParams.get("next");
+      const safeDestination = requestedDestination === "/submit-recipe" ? requestedDestination : null;
       const destination = user.role === "admin"
         ? "/admin"
-        : registering ? "/recipes" : "/";
+        : safeDestination || (registering ? "/recipes" : "/");
       navigate(destination, { replace: true });
     } catch (requestError) {
       setError(getAuthError(requestError));

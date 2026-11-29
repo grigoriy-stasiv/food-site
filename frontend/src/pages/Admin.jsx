@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   createCategory, createRecipe, deleteCategory, deleteRecipe, deleteReview,
-  getAdminNotifications, getAnalytics, getApiError, getCategories, getRecipes, getReviews, getUsers, markAdminUsersViewed,
-  updateCategory, updateRecipe, updateReviewStatus, uploadImage,
+  getAdminNotifications, getAnalytics, getApiError, getCategories, getRecipeSubmissions, getRecipes, getReviews, getUsers, markAdminUsersViewed,
+  reviewRecipeSubmission, updateCategory, updateRecipe, updateReviewStatus, uploadImage,
 } from "../services/recipeService";
 import { getAuthError, refreshCurrentUser } from "../services/authService";
 import "./Admin.css";
@@ -14,6 +14,7 @@ const tabs = [
   { id: "categories", label: "Категорії", icon: "◈" },
   { id: "users", label: "Користувачі", icon: "♙" },
   { id: "reviews", label: "Відгуки", icon: "☆" },
+  { id: "submissions", label: "Заявки рецептів", icon: "✎" },
   { id: "stats", label: "Статистика", icon: "↗" },
 ];
 const statusNames = { pending: "На розгляді", approved: "Опублікований", rejected: "Відхилений" };
@@ -172,6 +173,7 @@ function Admin() {
   const [categories, setCategories] = useState([]);
   const [users, setUsers] = useState([]);
   const [reviews, setReviews] = useState([]);
+  const [recipeSubmissions, setRecipeSubmissions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -182,10 +184,11 @@ function Admin() {
   const [editingCategory, setEditingCategory] = useState(null);
   const [categoryEditorOpen, setCategoryEditorOpen] = useState(false);
   const [reviewStatus, setReviewStatus] = useState("pending");
+  const [submissionStatus, setSubmissionStatus] = useState("pending");
   const [userSearch, setUserSearch] = useState("");
   const [analytics, setAnalytics] = useState(null);
   const [analyticsDays, setAnalyticsDays] = useState(30);
-  const [notifications, setNotifications] = useState({ newUsers: 0, pendingReviews: 0 });
+  const [notifications, setNotifications] = useState({ newUsers: 0, pendingReviews: 0, pendingRecipeSubmissions: 0 });
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
@@ -222,10 +225,11 @@ function Admin() {
     if (activeTab === "categories") request = getCategories().then((result) => { if (active) setCategories(result); });
     if (activeTab === "users") request = getUsers({ limit: 100, search: userSearch.trim() || undefined }).then((result) => { if (active) setUsers(result.users || []); });
     if (activeTab === "reviews") request = getReviews({ limit: 100, status: reviewStatus || undefined }).then((result) => { if (active) setReviews(result.reviews || []); });
+    if (activeTab === "submissions") request = getRecipeSubmissions({ status: submissionStatus }).then((result) => { if (active) setRecipeSubmissions(result); });
     if (activeTab === "stats") request = getAnalytics(analyticsDays).then((result) => { if (active) setAnalytics(result); });
     request.catch((requestError) => { if (active) setError(getApiError(requestError)); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [activeTab, user, reload, reviewStatus, userSearch, analyticsDays, recipePage]);
+  }, [activeTab, user, reload, reviewStatus, submissionStatus, userSearch, analyticsDays, recipePage]);
 
   async function saveRecipe(data) {
     setSaving(true);
@@ -275,6 +279,15 @@ function Admin() {
     catch (requestError) { setError(getApiError(requestError)); }
   }
 
+  async function moderateRecipeSubmission(submission, status) {
+    try {
+      const result = await reviewRecipeSubmission(submission._id, status);
+      setNotice(result.message);
+      getAdminNotifications().then(setNotifications).catch(() => {});
+      setReload((value) => value + 1);
+    } catch (requestError) { setError(getApiError(requestError)); }
+  }
+
   async function removeReview(review) {
     if (!window.confirm("Видалити цей відгук?")) return;
     try { await deleteReview(review._id); getAdminNotifications().then(setNotifications).catch(() => {}); setNotice("Відгук видалено."); setReload((value) => value + 1); }
@@ -299,8 +312,8 @@ function Admin() {
   const currentTab = tabs.find((tab) => tab.id === activeTab);
   return <main className="admin-page"><div className="container admin-shell">
     <header className="admin-heading"><div><span className="admin-eyebrow">FoodUA · керування</span><h1>Адмін-панель</h1><p>Вітаємо, {user.name}. Керуйте вмістом сайту.</p></div><span className="admin-role">Адміністратор</span></header>
-    <div className="admin-layout"><nav className="admin-sidebar" aria-label="Розділи адмін-панелі">{tabs.map((tab) => <button className={activeTab === tab.id ? "is-active" : ""} onClick={() => openAdminTab(tab.id)} key={tab.id}><span>{tab.icon}</span>{tab.label}{tab.id === "users" && notifications.newUsers > 0 && <small className="admin-badge" aria-label={`${notifications.newUsers} нових реєстрацій`}>{notifications.newUsers}</small>}{tab.id === "reviews" && notifications.pendingReviews > 0 && <small className="admin-badge" aria-label={`${notifications.pendingReviews} відгуків очікують модерації`}>{notifications.pendingReviews}</small>}</button>)}</nav>
-      <section className="admin-content"><div className="admin-content__heading"><div><span className="admin-eyebrow">Робочий простір</span><h2>{currentTab.label}</h2></div>{activeTab === "recipes" && <button className="admin-button" onClick={() => { setEditingRecipe(null); setEditorError(""); setRecipeEditorOpen(true); }}>＋ Додати рецепт</button>}{activeTab === "categories" && <button className="admin-button" onClick={() => { setEditingCategory(null); setEditorError(""); setCategoryEditorOpen(true); }}>＋ Створити категорію</button>}{activeTab === "reviews" && <select className="admin-filter" value={reviewStatus} onChange={(event) => setReviewStatus(event.target.value)}><option value="pending">На розгляді</option><option value="approved">Опубліковані</option><option value="rejected">Відхилені</option><option value="">Усі відгуки</option></select>}{activeTab === "users" && <input className="admin-search" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="Пошук користувача…" />}</div>
+    <div className="admin-layout"><nav className="admin-sidebar" aria-label="Розділи адмін-панелі">{tabs.map((tab) => <button className={activeTab === tab.id ? "is-active" : ""} onClick={() => openAdminTab(tab.id)} key={tab.id}><span>{tab.icon}</span>{tab.label}{tab.id === "users" && notifications.newUsers > 0 && <small className="admin-badge" aria-label={`${notifications.newUsers} нових реєстрацій`}>{notifications.newUsers}</small>}{tab.id === "reviews" && notifications.pendingReviews > 0 && <small className="admin-badge" aria-label={`${notifications.pendingReviews} відгуків очікують модерації`}>{notifications.pendingReviews}</small>}{tab.id === "submissions" && notifications.pendingRecipeSubmissions > 0 && <small className="admin-badge" aria-label={`${notifications.pendingRecipeSubmissions} нових заявок на рецепти`}>{notifications.pendingRecipeSubmissions}</small>}</button>)}</nav>
+      <section className="admin-content"><div className="admin-content__heading"><div><span className="admin-eyebrow">Робочий простір</span><h2>{currentTab.label}</h2></div>{activeTab === "recipes" && <button className="admin-button" onClick={() => { setEditingRecipe(null); setEditorError(""); setRecipeEditorOpen(true); }}>＋ Додати рецепт</button>}{activeTab === "categories" && <button className="admin-button" onClick={() => { setEditingCategory(null); setEditorError(""); setCategoryEditorOpen(true); }}>＋ Створити категорію</button>}{activeTab === "reviews" && <select className="admin-filter" value={reviewStatus} onChange={(event) => setReviewStatus(event.target.value)}><option value="pending">На розгляді</option><option value="approved">Опубліковані</option><option value="rejected">Відхилені</option><option value="">Усі відгуки</option></select>}{activeTab === "submissions" && <select className="admin-filter" value={submissionStatus} onChange={(event) => setSubmissionStatus(event.target.value)}><option value="pending">На розгляді</option><option value="approved">Опубліковані</option><option value="rejected">Відхилені</option><option value="all">Усі заявки</option></select>}{activeTab === "users" && <input className="admin-search" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="Пошук користувача…" />}</div>
         {notice && <p className="admin-notice" role="status">{notice}</p>}{error && <p className="admin-error" role="alert">{error}</p>}
         {loading ? <div className="admin-empty">Завантажуємо дані…</div> : <>
           {activeTab === "stats" && analytics && <AnalyticsDashboard analytics={analytics} days={analyticsDays} onDaysChange={setAnalyticsDays} />}
@@ -308,6 +321,7 @@ function Admin() {
           {activeTab === "categories" && <div className="admin-list">{categories.length ? categories.map((category) => <article className="admin-row admin-row--category" key={category._id}><div className="admin-row__main"><b>{category.name}</b><span>/{category.slug} · {category.recipesCount} рецептів</span></div><div className="admin-row__actions"><button onClick={() => { setEditingCategory(category); setCategoryEditorOpen(true); }}>Редагувати</button><button className="is-danger" onClick={() => removeCategory(category)}>Видалити</button></div></article>) : <div className="admin-empty">Категорій поки немає.</div>}</div>}
           {activeTab === "users" && <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Користувач</th><th>Email</th><th>Роль</th><th>Реєстрація</th></tr></thead><tbody>{users.map((item) => <tr key={item._id}><td>{item.name}</td><td>{item.email}</td><td><span className={`admin-role-tag ${item.role === "admin" ? "is-admin" : ""}`}>{item.role}</span></td><td>{new Date(item.createdAt).toLocaleDateString("uk-UA")}</td></tr>)}</tbody></table>{!users.length && <div className="admin-empty">Користувачів не знайдено.</div>}</div>}
           {activeTab === "reviews" && <div className="admin-reviews">{reviews.length ? reviews.map((review) => <article className="admin-review" key={review._id}><div className="admin-review__top"><div><b>{review.user?.name || "Користувач"}</b><span>{review.user?.email || ""} · {review.recipe?.name || "Рецепт видалено"}</span></div><span className={`admin-review__status is-${review.status}`}>{statusNames[review.status]}</span></div><div className="admin-review__rating">{"★".repeat(review.rating)}<small>{new Date(review.createdAt).toLocaleDateString("uk-UA")}</small></div><p>{review.comment}</p><div className="admin-row__actions">{review.status !== "approved" && <button onClick={() => moderateReview(review, "approved")}>Опублікувати</button>}{review.status !== "rejected" && <button onClick={() => moderateReview(review, "rejected")}>Відхилити</button>}{review.status !== "pending" && <button onClick={() => moderateReview(review, "pending")}>На розгляд</button>}<button className="is-danger" onClick={() => removeReview(review)}>Видалити</button></div></article>) : <div className="admin-empty">Відгуків у цьому фільтрі немає.</div>}</div>}
+          {activeTab === "submissions" && <div className="admin-submissions">{recipeSubmissions.length ? recipeSubmissions.map((submission) => <article className="admin-submission" key={submission._id}><div className="admin-submission__top">{submission.image && <img src={submission.image} alt="" loading="lazy" />}<div><b>{submission.name}</b><span>{submission.category?.name || "Категорія"} · {submission.cookingTime} хв · {submission.difficulty}</span><small>Автор: {submission.author?.name || "Користувач"} · {submission.author?.email || ""} · {new Date(submission.createdAt).toLocaleDateString("uk-UA")}</small></div><span className={`admin-review__status is-${submission.status}`}>{statusNames[submission.status]}</span></div><p>{submission.description}</p><details><summary>Інгредієнти та кроки приготування</summary><div className="admin-submission__details"><div><b>Інгредієнти</b><ul>{submission.ingredients.map((ingredient, index) => <li key={`${ingredient.name}-${index}`}>{ingredient.name}{ingredient.amount ? ` — ${ingredient.amount}` : ""}</li>)}</ul></div><div><b>Приготування</b><ol>{submission.steps.map((step, index) => <li key={`${step.order}-${index}`}>{step.instructions}</li>)}</ol></div></div></details>{submission.status === "pending" && <div className="admin-row__actions"><button onClick={() => moderateRecipeSubmission(submission, "approved")}>Схвалити й опублікувати</button><button className="is-danger" onClick={() => moderateRecipeSubmission(submission, "rejected")}>Відхилити</button></div>}{submission.publishedRecipe?.slug && <Link className="admin-submission__published" to={`/recipes/${submission.publishedRecipe.slug}`}>Відкрити опублікований рецепт ↗</Link>}</article>) : <div className="admin-empty">Заявок у цьому фільтрі немає.</div>}</div>}
         </>}
       </section></div>
     {recipeEditorOpen && <RecipeEditor recipe={editingRecipe} categories={categories.length ? categories : []} onSave={saveRecipe} onCancel={() => setRecipeEditorOpen(false)} busy={saving} error={editorError} />}

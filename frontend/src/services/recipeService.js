@@ -146,6 +146,26 @@ export async function deleteRecipe(id) {
   await api.delete(`/recipes/${encodeURIComponent(id)}`);
 }
 
+export async function submitRecipe(recipe) {
+  const { data } = await api.post("/recipe-submissions", recipe);
+  return data;
+}
+
+export async function getMyRecipeSubmissions() {
+  const { data } = await api.get("/recipe-submissions/mine");
+  return data.submissions || [];
+}
+
+export async function getRecipeSubmissions(params = {}) {
+  const { data } = await api.get("/admin/recipe-submissions", { params });
+  return data.submissions || [];
+}
+
+export async function reviewRecipeSubmission(id, status) {
+  const { data } = await api.patch(`/admin/recipe-submissions/${encodeURIComponent(id)}/status`, { status });
+  return data;
+}
+
 export function getApiError(error) {
   return error.response?.data?.message || "Не вдалося зв’язатися із сервером. Перевір, чи запущений backend.";
 }

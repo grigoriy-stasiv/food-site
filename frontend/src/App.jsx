@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import Recipes from "./pages/Recipes";
 import RecipeDetails from "./pages/RecipeDetails";
 import RecipeCategory from "./pages/RecipeCategory";
+import RecipeSubmission from "./pages/RecipeSubmission";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/Admin";
@@ -42,6 +43,7 @@ function App() {
         <Route path="/recipes/deserty" element={<RecipeCategory />} />
         <Route path="/recipes/supy" element={<RecipeCategory />} />
         <Route path="/recipes/:id" element={<RecipeDetails />} />
+        <Route path="/submit-recipe" element={<RequireAuth><RecipeSubmission /></RequireAuth>} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />

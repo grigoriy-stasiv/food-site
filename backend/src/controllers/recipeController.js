@@ -85,7 +85,7 @@ export async function listRecipes(req, res) {
 }
 
 export async function getRecipeById(req, res) {
-  const recipe = await Recipe.findOne(findRecipeQuery(req.params.id)).populate("category", "name slug").lean();
+  const recipe = await Recipe.findOne(findRecipeQuery(req.params.id)).populate("category", "name slug").populate("author", "name").lean();
   if (!recipe) return res.status(404).json({ message: "Рецепт не знайдено." });
   const reviews = await Review.find({ recipe: recipe._id, status: "approved" })
     .select("user rating comment createdAt")

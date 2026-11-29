@@ -16,6 +16,7 @@ const recipeSchema = new mongoose.Schema({
   description: { type: String, required: true, trim: true, maxlength: 1000 },
   image: { type: String, default: "", maxlength: 2048 },
   category: { type: mongoose.Schema.Types.ObjectId, ref: "Category", required: true, index: true },
+  author: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   ingredients: { type: [ingredientSchema], default: [], validate: { validator: (value) => value.length <= 100, message: "У рецепті має бути не більше 100 інгредієнтів." } },
   steps: { type: [stepSchema], default: [], validate: { validator: (value) => value.length <= 100, message: "У рецепті має бути не більше 100 кроків." } },
   cookingTime: { type: Number, required: true, min: 1, max: 1440 },

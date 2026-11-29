@@ -36,7 +36,7 @@ function Header() {
 
           <NavLink to="/recipes">Рецепти</NavLink>
 
-          {user ? <><NavLink to="/profile">Профіль</NavLink>{user.role === "admin" && <NavLink to="/admin">Адмін</NavLink>}<button className="header__logout" onClick={logoutUser}>Вийти</button></> : <><NavLink to="/login">Вхід</NavLink><NavLink to="/register" className="header__register">Реєстрація</NavLink></>}
+          {user ? <><NavLink to="/submit-recipe">Подати рецепт</NavLink><NavLink to="/profile">Профіль</NavLink>{user.role === "admin" && <NavLink to="/admin">Адмін</NavLink>}<button className="header__logout" onClick={logoutUser}>Вийти</button></> : <><NavLink to="/login">Вхід</NavLink><NavLink to="/register" className="header__register">Реєстрація</NavLink></>}
         </nav>
       </div>
     </header>

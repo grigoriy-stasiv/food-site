@@ -1,6 +1,7 @@
 import AdminNotificationState from "../models/AdminNotificationState.js";
 import Review from "../models/Review.js";
 import User from "../models/User.js";
+import RecipeSubmission from "../models/RecipeSubmission.js";
 
 async function notificationCounts(adminId) {
   const state = await AdminNotificationState.findOneAndUpdate(
@@ -8,11 +9,12 @@ async function notificationCounts(adminId) {
     { $setOnInsert: { usersViewedAt: new Date() } },
     { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
   ).select("usersViewedAt").lean();
-  const [newUsers, pendingReviews] = await Promise.all([
+  const [newUsers, pendingReviews, pendingRecipeSubmissions] = await Promise.all([
     User.countDocuments({ role: "user", createdAt: { $gt: state.usersViewedAt } }),
     Review.countDocuments({ status: "pending" }),
+    RecipeSubmission.countDocuments({ status: "pending" }),
   ]);
-  return { newUsers, pendingReviews };
+  return { newUsers, pendingReviews, pendingRecipeSubmissions };
 }
 
 export async function getAdminNotifications(req, res) {
