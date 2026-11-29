@@ -39,30 +39,36 @@ function RecipeDetails() {
     setError("");
     setRecipe(null);
     setReviews([]);
+    setSimilarRecipes([]);
     setReviewMessage("");
     setReactions({ likes: 0, dislikes: 0, userReaction: null });
     setReactionMessage("");
-    getRecipe(id).then(async (result) => {
+    getRecipe(id).then((result) => {
       if (!active) return;
       setRecipe(result.recipe);
-      getRecipeReactions(result.recipe.id).then((summary) => {
-        if (active) setReactions(summary);
-      }).catch(() => {});
-      if (getCurrentUser()) {
-        try {
-          const profile = await getUserProfile();
-          if (active) setIsSaved((profile.user?.savedRecipes || []).some((saved) => String(saved._id || saved) === String(result.recipe.id)));
-        } catch { /* Authentication state will be refreshed by the normal session flow. */ }
-      } else setIsSaved(false);
       setReviews(result.reviews.map((review) => ({
         name: review.user?.name || "Кухар FoodUA",
         date: review.createdAt ? new Date(review.createdAt).toLocaleDateString("uk-UA") : "",
         rating: review.rating,
         comment: review.comment,
       })));
+      setLoading(false);
+
+      getRecipeReactions(result.recipe.id).then((summary) => {
+        if (active) setReactions(summary);
+      }).catch(() => {});
+
+      if (getCurrentUser()) {
+        getUserProfile().then((profile) => {
+          if (active) setIsSaved((profile.user?.savedRecipes || []).some((saved) => String(saved._id || saved) === String(result.recipe.id)));
+        }).catch(() => {});
+      } else setIsSaved(false);
+
       if (result.recipe.categorySlug) {
-        const related = await getRecipes({ category: result.recipe.categorySlug, limit: 4, sort: "popular" }, { summary: true });
-        if (active) setSimilarRecipes(related.recipes.filter((item) => item.id !== result.recipe.id).slice(0, 3));
+        getRecipes({ category: result.recipe.categorySlug, limit: 4, sort: "popular" }, { summary: true })
+          .then((related) => {
+            if (active) setSimilarRecipes(related.recipes.filter((item) => item.id !== result.recipe.id).slice(0, 3));
+          }).catch(() => {});
       }
     }).catch((requestError) => { if (active) setError(getApiError(requestError)); })
       .finally(() => { if (active) setLoading(false); });
@@ -117,7 +123,7 @@ function RecipeDetails() {
     return <main className="recipe-detail"><div className="container recipe-detail__missing"><h1>Рецепт не знайдено</h1><p>Можливо, посилання застаріло. Переглянь каталог і обери іншу страву.</p><Link className="recipe-detail__button" to="/recipes">До каталогу рецептів</Link></div></main>;
   }
 
-  const currentRating = reviews.length ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1) : recipe.rating;
+  const currentRating = recipe.rating || (reviews.length ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1) : 0);
   const submitReview = async (event) => {
     event.preventDefault();
     if (!reviewText.trim()) return;
@@ -186,7 +192,7 @@ function RecipeDetails() {
           {recipe.calories != null && <section className="recipe-nutrition"><span className="recipe-nutrition__icon">✳</span><div><b>Харчова цінність</b><p>Калорійність на одну порцію</p></div><strong>{recipe.calories} <small>ккал</small></strong></section>}
         </> : <section className="recipe-panel recipe-detail__coming"><span className="recipe-intro__category">Рецепт у роботі</span><h2>Повна картка цієї страви скоро з’явиться</h2><p>Поки що можна переглянути борщ та інші докладні рецепти у нашому каталозі.</p><Link className="recipe-detail__button" to="/recipes/borshch">Відкрити рецепт борщу</Link></section>}
 
-        <section className="recipe-reviews" id="reviews"><div className="recipe-section-heading"><div><span>Слово за кухарями</span><h2>Відгуки</h2></div><div className="recipe-reviews__average"><b>★ {currentRating}</b><span>на основі {reviews.length} відгуків</span></div></div>
+        <section className="recipe-reviews" id="reviews"><div className="recipe-section-heading"><div><span>Слово за кухарями</span><h2>Відгуки</h2></div><div className="recipe-reviews__average"><b>★ {currentRating}</b><span>на основі {recipe.reviewsCount || reviews.length} відгуків</span></div></div>
           <div className="recipe-reviews__content"><div className="recipe-reviews__list">{reviews.length ? reviews.map((review, index) => <article className="review" key={`${review.name}-${index}`}><div className="review__top"><div className="review__avatar">{review.name.charAt(0)}</div><div><b>{review.name}</b><small>{review.date}</small></div><span className="review__stars" aria-label={`${review.rating} з 5`}>{"★".repeat(review.rating)}</span></div><p>{review.comment}</p></article>) : <p className="recipe-reviews__empty">Поки що немає відгуків. Будь першим!</p>}</div>
             {user ? <form className="review-form" onSubmit={submitReview}><h3>Поділися враженням</h3><label>Твоя оцінка</label><div className="review-form__stars" role="radiogroup" aria-label="Оцінка рецепта">{[1, 2, 3, 4, 5].map((star) => <button type="button" key={star} onClick={() => setReviewRating(star)} aria-label={`${star} з 5`} aria-pressed={reviewRating === star} className={star <= reviewRating ? "is-selected" : ""}>★</button>)}</div><label htmlFor="review-text">Відгук</label><textarea id="review-text" value={reviewText} onChange={(event) => setReviewText(event.target.value)} placeholder="Як тобі рецепт?" rows="4" required minLength={3} maxLength={1500}></textarea>{reviewError && <span className="review-form__error" role="alert">{reviewError}</span>}<button className="recipe-detail__button" type="submit" disabled={reviewSubmitting}>{reviewSubmitting ? "Надсилаємо…" : "Надіслати відгук"}</button><span className="review-form__message" aria-live="polite">{reviewMessage}</span></form> : <div className="review-form"><h3>Поділися враженням</h3><p>Рецепти можна читати без акаунту. Зареєструйся, щоб залишити відгук.</p><Link className="recipe-detail__button" to="/register">Створити акаунт</Link></div>}
           </div>

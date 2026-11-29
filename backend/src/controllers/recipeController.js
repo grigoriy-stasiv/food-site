@@ -87,7 +87,12 @@ export async function listRecipes(req, res) {
 export async function getRecipeById(req, res) {
   const recipe = await Recipe.findOne(findRecipeQuery(req.params.id)).populate("category", "name slug").lean();
   if (!recipe) return res.status(404).json({ message: "Рецепт не знайдено." });
-  const reviews = await Review.find({ recipe: recipe._id, status: "approved" }).populate("user", "name").sort({ createdAt: -1 }).lean();
+  const reviews = await Review.find({ recipe: recipe._id, status: "approved" })
+    .select("user rating comment createdAt")
+    .populate("user", "name")
+    .sort({ createdAt: -1 })
+    .limit(12)
+    .lean();
   return res.json({ recipe, reviews });
 }
 

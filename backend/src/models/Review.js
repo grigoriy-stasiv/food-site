@@ -9,6 +9,7 @@ const reviewSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 reviewSchema.index({ recipe: 1, user: 1 }, { unique: true });
+reviewSchema.index({ recipe: 1, status: 1, createdAt: -1 });
 
 const Review = mongoose.models.Review || mongoose.model("Review", reviewSchema);
 export default Review;
