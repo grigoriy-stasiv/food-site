@@ -74,7 +74,7 @@ export async function listRecipes(req, res) {
     name: { name: 1 },
   };
   const sort = sortOptions[req.query.sort] || sortOptions.newest;
-  const recipeQuery = Recipe.find(filter).populate("category", "name slug").sort(sort).skip((page - 1) * limit).limit(limit);
+  const recipeQuery = Recipe.find(filter).populate("category", "name slug").populate("author", "name").sort(sort).skip((page - 1) * limit).limit(limit);
   if (req.query.summary === "true") recipeQuery.select("-ingredients -steps");
   const [results, total] = await Promise.all([
     recipeQuery.lean(),

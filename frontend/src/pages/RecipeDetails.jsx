@@ -84,7 +84,7 @@ function RecipeDetails() {
       "@type": "Recipe",
       name: recipe.name,
       image: [new URL(recipe.image, window.location.origin).href],
-      author: { "@type": "Organization", name: "FoodUA" },
+      author: recipe.author?.name ? { "@type": "Person", name: recipe.author.name } : { "@type": "Organization", name: "FoodUA" },
       description: recipe.description,
       datePublished: recipe.createdAt ? new Date(recipe.createdAt).toISOString() : undefined,
       recipeCategory: recipe.category,
@@ -198,7 +198,7 @@ function RecipeDetails() {
           </div>
         </section>
 
-        {!!similarRecipes.length && <section className="similar-recipes"><div className="recipe-section-heading"><div><span>Ще щось смачненьке</span><h2>Схожі рецепти</h2></div><Link to="/recipes">Усі рецепти&nbsp; →</Link></div><div className="similar-recipes__grid">{similarRecipes.map((item) => <Link className="similar-card" to={`/recipes/${item.slug || item.id}`} key={item.id}><img {...responsiveImage(item.image, "(max-width: 520px) 100vw, 33vw")} alt={item.name} width="720" height="480" loading="lazy" decoding="async" /><div><span>{item.category} · {item.time} хв</span><h3>{item.name}</h3></div></Link>)}</div></section>}
+        {!!similarRecipes.length && <section className="similar-recipes"><div className="recipe-section-heading"><div><span>Ще щось смачненьке</span><h2>Схожі рецепти</h2></div><Link to="/recipes">Усі рецепти&nbsp; →</Link></div><div className="similar-recipes__grid">{similarRecipes.map((item) => <Link className="similar-card" to={`/recipes/${item.slug || item.id}`} key={item.id}><img {...responsiveImage(item.image, "(max-width: 520px) 100vw, 33vw")} alt={item.name} width="720" height="480" loading="lazy" decoding="async" /><div><span>{item.category} · {item.time} хв</span><h3>{item.name}</h3><small>Автор: {item.author?.name || "FoodUA"}</small></div></Link>)}</div></section>}
       </div>
     </main>
   );

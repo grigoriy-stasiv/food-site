@@ -13,7 +13,7 @@ function RecipeCard({ recipe, badge }) {
   return (
     <Link className="home-recipe" to={`/recipes/${recipe.slug || recipe.id}`}>
       <div className="home-recipe__image"><img {...responsiveImage(recipe.image, "(max-width: 560px) 100vw, (max-width: 800px) 50vw, 33vw")} alt={recipe.name} width="640" height="420" loading="lazy" decoding="async" />{badge && <span className="home-recipe__badge">{badge}</span>}</div>
-      <div className="home-recipe__body"><span className="home-recipe__category">{recipe.category}</span><h3>{recipe.name}</h3><p>{recipe.description}</p><div className="home-recipe__meta"><span>◷ {recipe.time} хв</span><span>Переглянути рецепт&nbsp; ↗</span></div></div>
+      <div className="home-recipe__body"><span className="home-recipe__category">{recipe.category}</span><h3>{recipe.name}</h3><span className="home-recipe__author">Автор: {recipe.author?.name || "FoodUA"}</span><p>{recipe.description}</p><div className="home-recipe__meta"><span>◷ {recipe.time} хв</span><span>Переглянути рецепт&nbsp; ↗</span></div></div>
     </Link>
   );
 }

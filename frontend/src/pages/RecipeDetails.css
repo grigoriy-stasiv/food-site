@@ -96,6 +96,7 @@
 .similar-card > div { padding: 12px 13px; }
 .similar-card span { color: var(--color-primary); font-size: 9px; }
 .similar-card h3 { margin-top: 5px; font-size: 17px; }
+.similar-card small { display: block; margin-top: 6px; color: #9a8170; font-size: 9px; }
 .recipe-detail__coming { margin: 20px 0; }
 .recipe-detail__coming h2 { margin: 8px 0; font-size: 24px; }
 .recipe-detail__coming p, .recipe-detail__missing p { margin-bottom: 15px; color: var(--color-text-light); font-size: 13px; }

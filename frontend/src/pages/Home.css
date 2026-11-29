@@ -27,6 +27,7 @@
 .home-recipe__body { padding: 15px 16px 14px; }
 .home-recipe__category { color: var(--color-primary); font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .home-recipe h3 { margin: 7px 0; font-size: 19px; }
+.home-recipe__author { display: block; margin: -2px 0 8px; color: #9a8170; font-size: 9px; }
 .home-recipe p { min-height: 37px; margin-bottom: 13px; color: var(--color-text-light); font-size: 12px; line-height: 1.55; }
 .home-recipe__meta { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid #f1ece6; padding-top: 11px; color: var(--color-text-light); font-size: 10px; }
 .home-section--new { background: #fff3e6; }

@@ -20,6 +20,7 @@
 .category-card:hover { transform: translateY(-3px); }
 .category-card > img { display: block; width: 100%; height: 170px; object-fit: cover; }
 .category-card__body { padding: 14px 15px; }
+.category-card__author { display: block; margin: -2px 0 7px; color: #9a8170; font-size: 9px; }
 .category-card__body > span { color: var(--color-primary); font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .category-card h3 { margin: 7px 0; font-size: 18px; }
 .category-card p { min-height: 36px; margin-bottom: 12px; color: var(--color-text-light); font-size: 11px; line-height: 1.55; }
