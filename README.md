@@ -1,0 +1,162 @@
+# FoodUA
+
+FoodUA is a web application for discovering and sharing Ukrainian recipes. Users can search and filter recipes, view cooking instructions, save favorites, submit recipes, and leave reviews. The admin area supports content management and moderation.
+
+## Technology stack
+
+### Frontend
+- **React 19** — component-based user interface.
+- **React Router 7** — client-side routing.
+- **Vite 8** and **@vitejs/plugin-react** — development server with HMR and production builds.
+- **Axios** — HTTP client for API requests.
+- **CSS** — page and component styling.
+- **Oxlint** — frontend linting.
+
+### Backend
+- **Node.js 20.19+** with ES modules — runtime.
+- **Express 5** — REST API.
+- **MongoDB** and **Mongoose 9** — database, schemas, and queries.
+- **jsonwebtoken** — HS256 JWT authentication.
+- **bcryptjs** — password hashing.
+- **Multer** — image upload parsing into process memory.
+- **Cloudinary** — uploaded image storage.
+- **Helmet**, **CORS**, and **express-rate-limit** — security headers, allowed-origin control, and request throttling.
+- **dotenv** — environment variable loading.
+
+### Deployment and SEO
+- **Render** — backend configuration in `render.yaml`, with a health check at `/api/health`.
+- **Vercel** — frontend hosting; `frontend/vercel.json` rewrites client-side routes to `index.html`.
+- `frontend/scripts/generate-seo-files.mjs` prepares SEO files before builds. `frontend/public` contains `robots.txt` and `sitemap.xml`.
+
+## Project structure
+
+```text
+.
+├── frontend/                 # React app, Vite, styles, and SEO
+│   ├── src/
+│   │   ├── components/       # Shared components and route guards
+│   │   ├── hooks/            # React hooks, including SEO
+│   │   ├── pages/            # Site and admin pages
+│   │   ├── services/         # API clients and requests
+│   │   └── utils/            # Helpers
+│   └── scripts/
+├── backend/                  # Express API
+│   └── src/
+│       ├── config/           # MongoDB and Cloudinary
+│       ├── controllers/      # Request handling
+│       ├── middleware/       # Authentication, security, and uploads
+│       ├── models/           # Mongoose models
+│       ├── routes/           # API routes
+│       └── scripts/          # Seed and admin utilities
+└── render.yaml               # Render configuration
+```
+
+The frontend and backend have separate `package.json` files, lockfiles, and environment configuration. The API is organized into routes, controllers, models, and middleware.
+
+## Features and data models
+
+- Recipe catalog with search, category, cooking-time and difficulty filters, and sorting.
+- Recipe details, saved recipes, reviews, and user reactions.
+- Registration, login, user profiles, and recipe submissions for moderation.
+- Admin tools for recipes, categories, users, reviews, submissions, and analytics.
+- Image uploads to Cloudinary.
+- Page-view tracking and daily analytics aggregates.
+
+Mongoose models: **Recipe**, **Category**, **User**, **Review**, **RecipeSubmission**, **RecipeReaction**, **AnalyticsDaily**, and **AdminNotificationState**. They represent the catalog, accounts, moderation, reactions, analytics, and admin notification state.
+
+## Local development
+
+Requirements: Node.js **20.19 or later**, npm, and a MongoDB database (local or Atlas).
+
+1. Configure the API:
+
+```sh
+cd backend
+npm ci
+cp .env.example .env
+```
+
+Set the MongoDB URI, JWT secret, frontend origin, and (for image uploads) Cloudinary credentials in `backend/.env`. Never commit real secrets.
+
+2. Start the API:
+
+```sh
+npm run dev
+```
+
+The default port is `5050`. Health check: `http://localhost:5050/api/health`.
+
+3. In another terminal, configure and start the frontend:
+
+```sh
+cd frontend
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+The API base URL defaults to `http://localhost:5050/api`; override it with `VITE_API_URL`. Vite typically serves the app at `http://localhost:5173`.
+
+### Commands
+
+In `backend`:
+- `npm start` — start the API.
+- `npm run seed` — add or update initial recipes by slug.
+- `npm run promote-admin -- user@example.com` — grant admin role to a registered user.
+- `npm run reset-admin-password` — interactively reset an admin password.
+
+In `frontend`:
+- `npm run build` — prepare SEO files and create a production build in `dist/`.
+- `npm run preview` — preview the production build locally.
+- `npm run lint` — run Oxlint.
+
+## API overview
+
+Main routes use the `/api` prefix:
+
+- `/health` — server and database status.
+- `/auth` — registration, login, and current-user details.
+- `/recipes`, `/categories` — catalog and categories.
+- `/reviews` — reviews and moderation.
+- `/recipe-submissions`, `/admin/recipe-submissions` — user submissions and admin review.
+- `/uploads/images` — image uploads.
+- `/analytics` — page views and reports.
+- `/users`, `/admin/notifications` — admin data.
+
+Protected requests use `Authorization: Bearer <token>`. See `backend/src/routes/` and the corresponding controllers for exact methods, parameters, and access rules.
+
+## Environment variables
+
+Backend (`backend/.env`):
+- `PORT` — server port (defaults to 5050).
+- `MONGODB_URI` — MongoDB connection string.
+- `FRONTEND_URL` — comma-separated allowed origins, without trailing slashes.
+- `JWT_SECRET` — random secret of at least 32 characters.
+- `TRUST_PROXY_HOPS` — exact number of trusted proxy hops.
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — Cloudinary credentials.
+- `NODE_ENV` — runtime environment; production requires HTTPS origins.
+
+Frontend (`frontend/.env.local`):
+- `VITE_API_URL` — API base URL.
+- `VITE_SITE_URL` — canonical site origin used by SEO logic.
+
+Values prefixed with `VITE_` are included in the browser build. Never put passwords, private keys, or server-side secrets in them.
+
+## Security
+
+- Helmet sets HTTP security headers, and Express disables `X-Powered-By`.
+- CORS accepts only exact origins configured in `FRONTEND_URL`. CORS is not authentication; protected endpoints still require a valid bearer token.
+- JWTs use HS256 and expire after seven days. For protected routes, the API loads the current user and role from MongoDB; the role claim in a token is not the authorization source. Registration always creates a regular user.
+- Passwords are hashed with bcryptjs (cost 12) and are not returned by API user queries.
+- Rate limits include 300 API requests per IP per 15 minutes, 10 login attempts per 15 minutes, 5 registrations per hour, 20 uploads per 15 minutes, and 5 recipe submissions per hour. The limiter store is in process memory; use a shared store such as Redis when running multiple instances.
+- JSON request bodies are limited to 1 MB. Image uploads are limited to one file of 8 MB and accept JPEG, PNG, WebP, GIF, and AVIF MIME types.
+- Request processing rejects keys containing MongoDB operators or dots, as well as prototype-related keys. Search input is escaped, and MongoDB filters are built from allowed fields.
+- Keep secrets in local environment files or your hosting provider's secret settings. The repository ignores `.env` files while allowing `.env.example`. Do not put backend secrets in `VITE_*` variables. Restrict database credentials to the required database and trusted network origins.
+
+See [backend/README.md](backend/README.md) for MongoDB Atlas setup and additional operational security guidance.
+
+## Deployment
+
+- **API on Render:** the service root is `backend`; it runs `npm ci`, starts with `npm start`, and checks `/api/health`. Configure MongoDB URI, frontend origin, and Cloudinary credentials in Render. The deployment configuration generates the JWT secret.
+- **Frontend on Vercel:** deploy the `frontend` directory and set `VITE_API_URL` and `VITE_SITE_URL`. The rewrite in `frontend/vercel.json` supports React Router routes.
+- Add the exact HTTPS frontend origin to the API's `FRONTEND_URL` in production.

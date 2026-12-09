@@ -1,11 +1,11 @@
 # FoodUA API
 
-## Підключення MongoDB Atlas
+## Configure MongoDB Atlas
 
-1. У Atlas створи database user із доступом `readWrite` до бази `foodua`.
-2. У **Network Access** додай IP-адресу комп’ютера, з якого запускатиметься сервер.
-3. Відкрий кластер → **Connect** → **Drivers** → **Node.js** та скопіюй connection string.
-4. Запиши його в `backend/.env`, замінивши логін, пароль і адресу кластера:
+1. In Atlas, create a database user with `readWrite` access to the `foodua` database.
+2. Under **Network Access**, allow the IP address of the machine that will run the API.
+3. Open your cluster, choose **Connect → Drivers → Node.js**, and copy the connection string.
+4. Save it in `backend/.env`, replacing the username, password, and cluster host:
 
 ```env
 PORT=5050
@@ -15,76 +15,83 @@ JWT_SECRET=<random-secret-at-least-32-characters>
 TRUST_PROXY_HOPS=0
 ```
 
-Згенеруй `JWT_SECRET` випадковим значенням щонайменше 32 символи, наприклад `openssl rand -base64 48`. `TRUST_PROXY_HOPS` залишай `0`, якщо API доступне напряму. Якщо API стоїть за reverse proxy, задай точну кількість довірених proxy hops; не використовуй `true` або довільне число.
+Generate a random `JWT_SECRET` of at least 32 characters, for example with `openssl rand -base64 48`. Keep `TRUST_PROXY_HOPS=0` when the API is directly exposed. If it is behind a reverse proxy, set the exact number of trusted proxy hops; do not use `true` or an arbitrary value.
 
-Якщо пароль містить спеціальні символи, URL-кодуй його перед вставленням у URI. Не додавай `.env` до git і не передавай connection string у повідомленнях.
+If the database password contains special characters, URL-encode it before placing it in the connection string. Do not commit `.env` or share the connection string in messages.
 
-Для зображень у **Cloudinary Console → Settings → API Keys** скопіюй Cloud name, API Key і API Secret у `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` та `CLOUDINARY_API_SECRET` у `backend/.env`. Значення зберігай лише локально в `.env`; `.env.example` містить безпечні заглушки.
+For image uploads, copy the Cloud name, API Key, and API Secret from **Cloudinary Console → Settings → API Keys** into `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `backend/.env`. Keep these values only in your local environment file or the hosting provider's secret settings. The `.env.example` file contains placeholders.
 
-## Запуск
+## Run the API
 
-Уперше встанови залежності та завантаж рецепти:
+From the repository root, install the locked dependencies and seed the recipe catalog:
 
 ```sh
-npm install
+cd backend
+npm ci
 npm run seed
 ```
 
-Імпорт додає нові рецепти й оновлює наявні за `slug`; інші записи не видаляються.
+The seed script inserts new recipes and updates existing ones by `slug`; it does not delete other records.
 
-Запусти API:
+Start the API:
 
 ```sh
 npm run dev
 ```
 
-Якщо потрібно запустити сервер без file watcher, використовуй `npm start`.
+Use `npm start` to run the server without a file watcher.
 
-API-адреси:
+## API routes
 
 - `GET /api/health`
-- `GET /api/recipes?page=1&limit=12&search=борщ&category=supy&maxCookingTime=30&difficulty=Легка&sort=newest`
-- `GET /api/recipes/:id` — приймає MongoDB `_id` або `slug` і повертає рецепт та відгуки.
+- `GET /api/recipes?page=1&limit=12&search=borshch&category=supy&maxCookingTime=30&difficulty=Easy&sort=newest`
+- `GET /api/recipes/:id` — accepts a MongoDB `_id` or a `slug`, and returns the recipe and reviews.
 - `POST /api/recipes`
 - `PUT /api/recipes/:id`
 - `DELETE /api/recipes/:id`
 - `GET /api/categories`
-- `POST /api/uploads/images` — multipart-поле `image`, лише для admin; повертає Cloudinary `secure_url`.
+- `POST /api/uploads/images` — accepts the multipart field `image`; admin only; returns the Cloudinary `secure_url`.
 - `POST /api/categories`, `PUT /api/categories/:id`, `DELETE /api/categories/:id` — admin only.
 - `GET /api/users` — admin only; password hashes are never returned.
 - `GET /api/reviews`, `PATCH /api/reviews/:id/status`, `DELETE /api/reviews/:id` — admin only.
 - `POST /api/auth/register`
 - `POST /api/auth/login`
-- `GET /api/auth/me` — потребує `Authorization: Bearer <token>`.
-- `POST /api/reviews` — авторизований користувач надсилає відгук на модерацію (`recipe`, `rating`, `comment`).
+- `GET /api/auth/me` — requires `Authorization: Bearer <token>`.
+- `POST /api/reviews` — an authenticated user submits a review for moderation (`recipe`, `rating`, `comment`).
 
-Список фільтрується одночасно за назвою (`search`), категорією, максимальною тривалістю (`maxCookingTime`) і складністю (`difficulty`). Створення й оновлення рецепта очікують поля моделі `Recipe`; для `category` передавай slug категорії або її MongoDB `_id`. Сортування каталогу: `newest`, `popular`, `quickest`, `name`.
+The recipe list can be filtered by name (`search`), category, maximum cooking time (`maxCookingTime`), and difficulty. Recipe creation and updates accept the fields defined by the `Recipe` model. For `category`, pass either the category slug or MongoDB `_id`. Supported catalog sort values are `newest`, `popular`, `quickest`, and `name`.
 
-Реєстрація завжди створює користувача з роллю `user`. Тільки `admin` може створювати, оновлювати й видаляти рецепти. Щоб призначити адміністратора, спочатку зареєструй його через сайт, потім виконай `npm run promote-admin -- user@example.com` у `backend`. Після цього користувач має вийти й увійти знову.
+Registration always creates a user with the `user` role. Only admins can create, update, or delete recipes. To promote an administrator, first register the account through the site, then run this command from the `backend` directory:
 
-Адмін-маршрут сайту: `/admin`. Категорію з рецептами видалити не можна, доки рецепти з неї не буде перенесено або видалено. Відгуки мають стани `pending`, `approved`, `rejected`; на сторінці рецепта показуються лише схвалені відгуки.
+```sh
+npm run promote-admin -- user@example.com
+```
 
-Адмін-форми рецептів і категорій завантажують вибране фото на Cloudinary та зберігають у MongoDB лише `secure_url`. Максимальний розмір файлу — 8 МБ; підтримуються JPEG, PNG, WebP, GIF і AVIF. Для нових завантажень спершу налаштуй Cloudinary credentials у `.env`.
+The promoted user must sign out and sign in again.
 
-Frontend використовує `http://localhost:5050/api` за замовчуванням. За потреби перевизнач адресу змінною `VITE_API_URL` у `frontend/.env.local`.
+The site's admin route is `/admin`. A category containing recipes cannot be deleted until those recipes have been moved or deleted. Reviews have `pending`, `approved`, and `rejected` statuses; only approved reviews appear on recipe pages.
 
-## Безпека
+Admin recipe and category forms upload selected images to Cloudinary and store only the returned `secure_url` in MongoDB. The maximum upload size is 8 MB. Allowed MIME types are JPEG, PNG, WebP, GIF, and AVIF. Configure Cloudinary credentials before enabling uploads.
 
-- `helmet` додає стандартні HTTP security headers; `X-Powered-By` вимкнено.
-- CORS приймає лише точні origin-и з `FRONTEND_URL`. CORS не замінює авторизацію: закриті маршрути окремо вимагають Bearer JWT і роль `admin`.
-- У production вкажи для `FRONTEND_URL` лише HTTPS origin-и, без шляхів і кінцевого `/`; локально дозволено HTTP localhost.
-- JWT підписується `HS256`, дійсний 7 днів і перевіряється з актуальною роллю користувача з MongoDB. Паролі хешуються `bcryptjs` із cost 12; пароль ніколи не повертається API.
-- Загальне обмеження — 300 запитів за 15 хвилин з IP; вхід — 10 за 15 хвилин; реєстрація — 5 за годину; завантаження — 20 за 15 хвилин. Лімітери зберігають лічильники в пам’яті процесу: при кількох інстансах або горизонтальному масштабуванні підключи спільне сховище, наприклад Redis.
-- JSON body обмежено 1 МБ, файл зображення — 8 МБ. Небезпечні ключі з `$`, крапкою та prototype-іменами відхиляються; фільтри MongoDB будуються з whitelist полів, а текст пошуку екранується перед regex.
-- Admin API перевіряє роль із бази даних на кожному запиті; роль із JWT не є джерелом авторизації. Реєстрація завжди створює `user`.
-- `backend/.env` і локальні `.env` файли ігноруються через кореневий `.gitignore`. Не передавай connection string чи секрети в клієнтський `VITE_*` env. У багатокористувацькому середовищі обмеж доступ до `backend/.env` правами власника (`chmod 600 backend/.env`).
-- У MongoDB Atlas використовуй окремого database user із мінімальними правами лише на базу `foodua` та обмежений список IP-адрес.
+The frontend uses `http://localhost:5050/api` by default. Override the API URL with `VITE_API_URL` in `frontend/.env.local`.
 
-## Моделі даних
+## Security
 
-- `Recipe`: `name`, `slug`, `description`, `image`, посилання на `Category`, `ingredients`, `steps`, `cookingTime`, `servings`, `difficulty`, `calories`, `rating`, `reviewsCount`, `createdAt`, `updatedAt`.
-- `User`: ім’я, унікальна електронна пошта, `passwordHash` (не повертається запитами за замовчуванням), роль і часові мітки.
-- `Review`: посилання на рецепт і користувача, оцінка, коментар і часові мітки. Один користувач може залишити один відгук на рецепт.
-- `Category`: назва, унікальний `slug`, опис, зображення та часові мітки. У рецепті зберігається посилання на категорію.
+- Helmet sets standard HTTP security headers, and `X-Powered-By` is disabled.
+- CORS accepts only exact origins listed in `FRONTEND_URL`. CORS is not authentication: protected routes separately require a bearer JWT and the appropriate role.
+- In production, use HTTPS origins in `FRONTEND_URL`, without paths or trailing slashes. HTTP localhost origins are allowed for local development.
+- JWTs are signed with HS256 and expire after seven days. Protected API requests load the user's current role from MongoDB; the token's role claim is not used as the authorization source. Passwords are hashed with `bcryptjs` at cost 12 and are never returned by the API.
+- Rate limits are 300 API requests per IP per 15 minutes, 10 login attempts per 15 minutes, 5 registrations per hour, and 20 uploads per 15 minutes. Counters are stored in process memory. Use a shared store such as Redis when running multiple instances or scaling horizontally.
+- JSON request bodies are limited to 1 MB and image files to 8 MB. Uploads accept one file and allowlist JPEG, PNG, WebP, GIF, and AVIF MIME types.
+- Request processing rejects keys containing `$`, dots, or prototype-related names. MongoDB filters are built from an allowlist of fields, and search text is escaped before being used in a regular expression.
+- The root `.gitignore` excludes `backend/.env` and local `.env` files while allowing `.env.example`. Never expose connection strings or secrets in client-side `VITE_*` variables. On shared machines, restrict access to `backend/.env` (for example, `chmod 600 backend/.env`).
+- In MongoDB Atlas, use a dedicated database user with only the permissions required for `foodua`, and restrict its network access to trusted IP addresses.
 
-Seed-імпорт поки не створює облікові записи чи відгуки. Нові рецепти починаються з `rating: 0` і `reviewsCount: 0`.
+## Data models
+
+- `Recipe`: `name`, `slug`, `description`, `image`, a reference to `Category`, `ingredients`, `steps`, `cookingTime`, `servings`, `difficulty`, `calories`, `rating`, `reviewsCount`, `createdAt`, and `updatedAt`.
+- `User`: name, unique email, `passwordHash` (excluded from query results by default), role, and timestamps.
+- `Review`: references to a recipe and user, rating, comment, and timestamps. A user can leave one review per recipe.
+- `Category`: name, unique `slug`, description, image, and timestamps. Recipes store a reference to their category.
+
+The seed script does not create user accounts or reviews. Newly seeded recipes start with `rating: 0` and `reviewsCount: 0`.
