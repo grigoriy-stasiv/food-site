@@ -42,7 +42,7 @@ try {
   // Keep the sitemap build independent of MongoDB or a running API.
 }
 
-const routes = ["/", "/recipes", "/recipes/salaty", "/recipes/deserty", "/recipes/supy", ...new Set(recipeSlugs.map((slug) => `/recipes/${slug}`))];
+const routes = ["/", "/recipes", "/recipes/salaty", "/recipes/deserty", "/recipes/supy", "/about", "/privacy", "/contact", ...new Set(recipeSlugs.map((slug) => `/recipes/${slug}`))];
 const xmlEscape = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map((route) => `  <url><loc>${xmlEscape(`${siteUrl}${route}`)}</loc></url>`).join("\n")}\n</urlset>\n`;
 const robots = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /profile\nSitemap: ${siteUrl}/sitemap.xml\n`;

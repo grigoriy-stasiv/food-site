@@ -59,6 +59,7 @@ The frontend and backend have separate `package.json` files, lockfiles, and envi
 - Recipe details, saved recipes, reviews, and user reactions.
 - Registration, login, user profiles, and recipe submissions for moderation.
 - Admin tools for recipes, categories, users, reviews, submissions, and analytics.
+- Public About, Privacy Policy, and Contact pages linked from the footer.
 - Image uploads to Cloudinary.
 - Page-view tracking and daily analytics aggregates.
 - Optional Telegram notifications for new accounts, reviews awaiting moderation, and recipe submissions.
@@ -141,6 +142,9 @@ Backend (`backend/.env`):
 Frontend (`frontend/.env.local`):
 - `VITE_API_URL` — API base URL.
 - `VITE_SITE_URL` — canonical site origin used by SEO logic.
+- `VITE_GOOGLE_SITE_VERIFICATION` — optional Search Console HTML verification value.
+- `VITE_GOOGLE_ANALYTICS_ID` — optional GA4 measurement ID.
+- `VITE_CONTACT_EMAIL` — public contact address (defaults to `grek436@gmail.com`).
 
 Values prefixed with `VITE_` are included in the browser build. Never put passwords, private keys, or server-side secrets in them.
 
@@ -163,3 +167,19 @@ See [backend/README.md](backend/README.md) for MongoDB Atlas setup and additiona
 - **API on Render:** the service root is `backend`; it runs `npm ci`, starts with `npm start`, and checks `/api/health`. Configure MongoDB URI, frontend origin, and Cloudinary credentials in Render. To enable Telegram notifications, also set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. The deployment configuration generates the JWT secret.
 - **Frontend on Vercel:** deploy the `frontend` directory and set `VITE_API_URL` and `VITE_SITE_URL`. The rewrite in `frontend/vercel.json` supports React Router routes.
 - Add the exact HTTPS frontend origin to the API's `FRONTEND_URL` in production.
+
+## Google Search and Analytics
+
+The frontend build generates `/sitemap.xml` and `/robots.txt` from `VITE_SITE_URL` and the configured API. Set `VITE_SITE_URL` to the canonical production HTTPS origin and `VITE_API_URL` to the deployed API in Vercel so the sitemap uses the live recipe catalog.
+
+To connect Google Search Console:
+
+1. Add the production URL-prefix property matching `VITE_SITE_URL`.
+2. Choose HTML tag verification and copy its verification value to Vercel's `VITE_GOOGLE_SITE_VERIFICATION` variable.
+3. Deploy the frontend and complete verification in Search Console.
+4. Submit `https://<your-domain>/sitemap.xml` in the Search Console Sitemaps report. The sitemap is also referenced by `/robots.txt`.
+5. Use [URL Inspection](https://support.google.com/webmasters/answer/9012289) for individual pages and the Pages report to monitor indexing. A successful live test or indexing request does not guarantee inclusion in Google Search.
+
+See Google's guides for [site ownership verification](https://support.google.com/webmasters/answer/9008080) and the [Sitemaps report](https://support.google.com/webmasters/answer/7451001). Domain properties require DNS verification instead of the HTML meta tag. The Google verification value is public site metadata, not a secret.
+
+For Google Analytics 4, create a web data stream and set its `G-...` measurement ID as `VITE_GOOGLE_ANALYTICS_ID` in the frontend's production build environment. The app sends one manual `page_view` for each non-admin client-side route. To avoid duplicate page views, disable the data stream's Enhanced Measurement option for page changes based on browser history, as described in Google's [SPA page-view guidance](https://developers.google.com/analytics/devguides/collection/ga4/views?client_type=gtag). Analytics is disabled when no valid measurement ID is configured. Disclose analytics in the site's privacy information and provide any consent controls required for your audience.

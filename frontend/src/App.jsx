@@ -9,11 +9,15 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
+import About from "./pages/About";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Contact from "./pages/Contact";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import RequireAuth from "./components/RequireAuth";
 import SessionTimeout from "./components/SessionTimeout";
 import { recordPageView } from "./services/recipeService";
+import { trackGooglePageView } from "./services/googleAnalytics";
 
 function ViewTracker() {
   const { pathname } = useLocation();
@@ -23,6 +27,7 @@ function ViewTracker() {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
     if (pathname === "/admin" || pathname.startsWith("/admin/")) return;
+    trackGooglePageView(pathname);
     recordPageView(pathname).catch(() => {});
   }, [pathname]);
 
@@ -48,6 +53,9 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
         <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
+        <Route path="/about" element={<About />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/contact" element={<Contact />} />
       </Routes>
 
       <Footer />

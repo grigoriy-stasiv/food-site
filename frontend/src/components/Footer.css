@@ -1,0 +1,7 @@
+.site-footer { padding: 23px 0; background-color: #2d211b; color: #fff; text-align: left; }
+.site-footer__inner { display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+.site-footer__inner p { color: rgba(255,255,255,.78); font-size: 12px; }
+.site-footer__inner nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 22px; }
+.site-footer__inner nav a { color: #fff; font-size: 11px; text-underline-offset: 3px; }
+.site-footer__inner nav a:hover, .site-footer__inner nav a:focus-visible { text-decoration: underline; }
+@media (max-width: 640px) { .site-footer__inner { align-items: flex-start; flex-direction: column; } .site-footer__inner nav { justify-content: flex-start; gap: 12px 17px; } }

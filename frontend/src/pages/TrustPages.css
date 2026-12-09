@@ -1,0 +1,25 @@
+.trust-page { min-height: calc(100vh - 140px); padding: 52px 0 72px; background: #fbf8f3; }
+.trust-page__content { max-width: 900px; padding: 34px clamp(22px, 5vw, 60px); border: 1px solid #eee5dc; border-radius: 12px; background: #fff; }
+.trust-page__eyebrow { color: var(--color-primary); font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+.trust-page__content > h1 { margin: 9px 0 14px; font-size: clamp(32px, 4vw, 44px); }
+.trust-page__lead { margin-bottom: 25px; color: var(--color-text-light); font-size: 16px; line-height: 1.75; }
+.trust-page__updated { margin: -5px 0 18px; color: var(--color-text-light); font-size: 11px; }
+.trust-page__content section { margin-top: 25px; }
+.trust-page__content section h2 { margin-bottom: 9px; font-size: 21px; }
+.trust-page__content section p, .trust-page__content section li { color: var(--color-text-light); font-size: 13px; line-height: 1.8; }
+.trust-page__content section p + p { margin-top: 10px; }
+.trust-page__content section ul, .trust-page__content section ol { display: grid; gap: 6px; padding-left: 22px; }
+.trust-page__content a:not(.contact-card__email) { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
+.trust-page__content code { padding: 1px 5px; border-radius: 4px; background: #f5eee7; font-size: .9em; }
+.contact-card { margin: 24px 0; padding: 20px; border: 1px solid #eadfd4; border-radius: 9px; background: #fff8ef; }
+.contact-card h2 { margin-bottom: 8px; font-size: 20px; }
+.contact-card__email { color: var(--color-primary); font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.contact-card p { margin-top: 9px; color: var(--color-text-light); font-size: 12px; line-height: 1.6; }
+.contact-form { display: grid; gap: 15px; }
+.contact-form label { display: grid; gap: 6px; color: var(--color-text); font-size: 12px; font-weight: 700; }
+.contact-form input, .contact-form textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--color-border); border-radius: 6px; outline-color: var(--color-primary); background: #fffdfa; color: var(--color-text); font: 13px var(--font-body); }
+.contact-form textarea { resize: vertical; line-height: 1.6; }
+.contact-form button { justify-self: start; min-height: 42px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--color-primary); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.contact-form__error { color: #9b3d2c; font-size: 12px; }
+.contact-form__note { color: var(--color-text-light); font-size: 11px; line-height: 1.6; }
+@media (max-width: 600px) { .trust-page { padding: 28px 0 45px; } .trust-page__content { padding: 24px 19px; } .trust-page__lead { font-size: 14px; } }
