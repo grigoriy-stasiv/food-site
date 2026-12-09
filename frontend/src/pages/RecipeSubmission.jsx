@@ -9,6 +9,8 @@ const submissionStatus = { pending: "На розгляді", approved: "Опуб
 function RecipeSubmission() {
   useSeo({ title: "Подати власний рецепт | FoodUA", description: "Поділися сімейним рецептом із кулінарною спільнотою FoodUA.", path: "/submit-recipe", noIndex: true });
   const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoryError, setCategoryError] = useState("");
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -24,8 +26,12 @@ function RecipeSubmission() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getCategories(), getMyRecipeSubmissions()])
-      .then(([categoryList, items]) => { if (active) { setCategories(categoryList); setSubmissions(items); } })
+    getCategories()
+      .then((categoryList) => { if (active) setCategories(categoryList); })
+      .catch((requestError) => { if (active) setCategoryError(getApiError(requestError)); })
+      .finally(() => { if (active) setCategoriesLoading(false); });
+    getMyRecipeSubmissions()
+      .then((items) => { if (active) setSubmissions(items); })
       .catch((requestError) => { if (active) setError(getApiError(requestError)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -81,13 +87,13 @@ function RecipeSubmission() {
         <h2>Про страву</h2>
         <label>Назва рецепта<input name="name" required minLength="3" maxLength="140" placeholder="Наприклад, бабусин яблучний пиріг" /></label>
         <label>Короткий опис<textarea name="description" required minLength="10" maxLength="1000" rows="3" placeholder="Чим особлива ця страва?" /></label>
-        <label>Категорія<select name="category" required defaultValue=""><option value="" disabled>Обери категорію</option>{categories.map((category) => <option key={category._id} value={category.slug}>{category.name}</option>)}</select></label>
+        <label>Категорія<select name="category" required defaultValue="" disabled={categoriesLoading || categories.length === 0}><option value="" disabled>{categoriesLoading ? "Завантажуємо категорії…" : "Обери категорію"}</option>{categories.map((category) => <option key={category._id} value={category.slug}>{category.name}</option>)}</select>{categoryError ? <small role="alert">{categoryError}</small> : !categoriesLoading && categories.length === 0 ? <small role="alert">Категорій поки немає. Попроси адміністратора додати категорії.</small> : null}</label>
         <div className="submission-fields"><label>Загальний час, хв<input name="cookingTime" type="number" min="1" max="1440" required defaultValue="30" /></label><label>Порцій<input name="servings" type="number" min="1" max="200" required defaultValue="2" /></label><label>Підготовка, хв<input name="prepTime" type="number" min="0" max="1440" /></label><label>Активне приготування, хв<input name="cookTime" type="number" min="1" max="1440" /></label><label>Складність<select name="difficulty" defaultValue="Легка"><option>Легка</option><option>Середня</option><option>Складна</option></select></label><label>Калорійність на порцію<input name="calories" type="number" min="0" max="100000" /></label></div>
         <label>Інгредієнти <small>Кожен з нового рядка, кількість відділи тире: «борошно — 200 г»</small><textarea name="ingredients" required rows="6" placeholder={"Борошно — 200 г\nЯйця — 2 шт\nМолоко — 250 мл"} /></label>
         <label>Кроки приготування <small>Опиши кожен крок з нового рядка</small><textarea name="steps" required minLength="10" rows="7" placeholder={"Підготуй інгредієнти.\nЗмішай усе у великій мисці.\nВипікай до готовності."} /></label>
         <div className="submission-image"><label htmlFor="submission-image">Фото страви <small>Додай фото з пристрою або встав HTTPS-посилання.</small></label><input id="submission-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={handleImageUpload} /><label className="submission-image__url">URL зображення<input type="url" value={image} onChange={(event) => setImage(event.target.value)} placeholder="https://…" /></label>{uploading && <span>Завантажуємо фото…</span>}{image && <img src={image} alt="Попередній перегляд фото страви" />}</div>
         {error && <p className="submission-error" role="alert">{error}</p>}{success && <p className="submission-success" role="status">{success}</p>}
-        <button className="submission-submit" type="submit" disabled={saving || uploading}>{saving ? "Надсилаємо…" : uploading ? "Завантажуємо фото…" : "Надіслати на розгляд"}</button>
+        <button className="submission-submit" type="submit" disabled={saving || uploading || categoriesLoading || categories.length === 0}>{saving ? "Надсилаємо…" : uploading ? "Завантажуємо фото…" : "Надіслати на розгляд"}</button>
       </form>
       <aside className="submission-sidebar"><div className="submission-sidebar__note"><span aria-hidden="true">✦</span><h2>Що далі?</h2><ol><li>Адміністратор перевірить склад і кроки.</li><li>Після схвалення рецепт з’явиться у каталозі.</li><li>Інші кухарі побачать твоє ім’я як автора.</li></ol></div><Link to="/recipes">← Повернутися до рецептів</Link></aside>
     </div>

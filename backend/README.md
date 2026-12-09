@@ -13,6 +13,8 @@ MONGODB_URI=mongodb+srv://<db_username>:<db_password>@<cluster-host>/foodua?retr
 FRONTEND_URL=http://localhost:5173
 JWT_SECRET=<random-secret-at-least-32-characters>
 TRUST_PROXY_HOPS=0
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
 ```
 
 Generate a random `JWT_SECRET` of at least 32 characters, for example with `openssl rand -base64 48`. Keep `TRUST_PROXY_HOPS=0` when the API is directly exposed. If it is behind a reverse proxy, set the exact number of trusted proxy hops; do not use `true` or an arbitrary value.
@@ -20,6 +22,17 @@ Generate a random `JWT_SECRET` of at least 32 characters, for example with `open
 If the database password contains special characters, URL-encode it before placing it in the connection string. Do not commit `.env` or share the connection string in messages.
 
 For image uploads, copy the Cloud name, API Key, and API Secret from **Cloudinary Console → Settings → API Keys** into `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `backend/.env`. Keep these values only in your local environment file or the hosting provider's secret settings. The `.env.example` file contains placeholders.
+
+### Optional Telegram admin notifications
+
+The API can send Telegram messages when a new user registers, a review is submitted for moderation, or a recipe submission is created. To enable them:
+
+1. Create a bot with Telegram's [@BotFather](https://t.me/BotFather) and keep its token private.
+2. Open a chat with the bot and send `/start`. For a group destination, add the bot to the group and send a message there.
+3. Obtain the destination chat ID using a trusted Telegram Bot API client. Telegram's [Bot API](https://core.telegram.org/bots/api) `getUpdates` response includes the chat ID for incoming messages.
+4. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `backend/.env`. For production, store both as backend hosting secrets.
+
+These settings are optional. If either value is missing, Telegram notifications remain disabled. A Telegram delivery failure is logged by the API and does not fail the website operation. Never put the bot token in frontend code, a `VITE_*` variable, or a public repository.
 
 ## Run the API
 

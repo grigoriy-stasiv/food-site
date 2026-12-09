@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { notifyAdminTelegram } from "../services/telegramNotifications.js";
 
 function authError(statusCode, message) {
   const error = new Error(message);
@@ -40,6 +41,7 @@ export async function register(req, res) {
 
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await User.create({ name: name.trim(), email: normalizedEmail, passwordHash, role: "user" });
+  void notifyAdminTelegram(["New user registered", `Name: ${user.name}`]);
   return res.status(201).json({ token: createToken(user), user: publicUser(user), expiresIn: "7d" });
 }
 

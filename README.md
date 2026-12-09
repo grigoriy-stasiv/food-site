@@ -61,6 +61,7 @@ The frontend and backend have separate `package.json` files, lockfiles, and envi
 - Admin tools for recipes, categories, users, reviews, submissions, and analytics.
 - Image uploads to Cloudinary.
 - Page-view tracking and daily analytics aggregates.
+- Optional Telegram notifications for new accounts, reviews awaiting moderation, and recipe submissions.
 
 Mongoose models: **Recipe**, **Category**, **User**, **Review**, **RecipeSubmission**, **RecipeReaction**, **AnalyticsDaily**, and **AdminNotificationState**. They represent the catalog, accounts, moderation, reactions, analytics, and admin notification state.
 
@@ -134,6 +135,7 @@ Backend (`backend/.env`):
 - `JWT_SECRET` — random secret of at least 32 characters.
 - `TRUST_PROXY_HOPS` — exact number of trusted proxy hops.
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — Cloudinary credentials.
+- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — optional Telegram admin notifications; configured on the backend only.
 - `NODE_ENV` — runtime environment; production requires HTTPS origins.
 
 Frontend (`frontend/.env.local`):
@@ -152,11 +154,12 @@ Values prefixed with `VITE_` are included in the browser build. Never put passwo
 - JSON request bodies are limited to 1 MB. Image uploads are limited to one file of 8 MB and accept JPEG, PNG, WebP, GIF, and AVIF MIME types.
 - Request processing rejects keys containing MongoDB operators or dots, as well as prototype-related keys. Search input is escaped, and MongoDB filters are built from allowed fields.
 - Keep secrets in local environment files or your hosting provider's secret settings. The repository ignores `.env` files while allowing `.env.example`. Do not put backend secrets in `VITE_*` variables. Restrict database credentials to the required database and trusted network origins.
+- Telegram credentials are server-side only. If either Telegram variable is unset, notifications are disabled; Telegram delivery errors do not interrupt website requests.
 
 See [backend/README.md](backend/README.md) for MongoDB Atlas setup and additional operational security guidance.
 
 ## Deployment
 
-- **API on Render:** the service root is `backend`; it runs `npm ci`, starts with `npm start`, and checks `/api/health`. Configure MongoDB URI, frontend origin, and Cloudinary credentials in Render. The deployment configuration generates the JWT secret.
+- **API on Render:** the service root is `backend`; it runs `npm ci`, starts with `npm start`, and checks `/api/health`. Configure MongoDB URI, frontend origin, and Cloudinary credentials in Render. To enable Telegram notifications, also set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. The deployment configuration generates the JWT secret.
 - **Frontend on Vercel:** deploy the `frontend` directory and set `VITE_API_URL` and `VITE_SITE_URL`. The rewrite in `frontend/vercel.json` supports React Router routes.
 - Add the exact HTTPS frontend origin to the API's `FRONTEND_URL` in production.

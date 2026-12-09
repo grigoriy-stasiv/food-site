@@ -1,6 +1,7 @@
 import "dotenv/config";
 import app from "./app.js";
 import { connectDatabase } from "./config/database.js";
+import { ensureDefaultCategories } from "./config/ensureDefaultCategories.js";
 import mongoose from "mongoose";
 
 const port = Number.parseInt(process.env.PORT, 10) || 5000;
@@ -10,6 +11,7 @@ try {
     throw new Error("JWT_SECRET must contain at least 32 characters. Add a secure secret to backend/.env.");
   }
   await connectDatabase();
+  await ensureDefaultCategories();
   const server = app.listen(port, () => {
     console.info(`FoodUA API listening on http://localhost:${port}`);
   });

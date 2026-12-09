@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Category from "../models/Category.js";
 import Recipe from "../models/Recipe.js";
 import RecipeSubmission from "../models/RecipeSubmission.js";
+import { notifyAdminTelegram } from "../services/telegramNotifications.js";
 
 const slugMap = { а: "a", б: "b", в: "v", г: "h", ґ: "g", д: "d", е: "e", є: "ye", ж: "zh", з: "z", и: "y", і: "i", ї: "yi", й: "i", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ю: "yu", я: "ya", ь: "", ъ: "", ы: "y", э: "e", ё: "yo" };
 const toSlug = (value) => value.toLocaleLowerCase("uk").split("").map((character) => slugMap[character] ?? character).join("").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 160);
@@ -68,6 +69,7 @@ export async function createRecipeSubmission(req, res) {
     calories: body.calories === "" || body.calories == null ? undefined : Number(body.calories),
     author: req.user._id,
   });
+  void notifyAdminTelegram(["New recipe submission awaiting moderation", `Recipe: ${submission.name}`, `Author: ${req.user.name}`]);
   return res.status(201).json({ message: "Рецепт надіслано адміністратору на розгляд.", submission });
 }
 

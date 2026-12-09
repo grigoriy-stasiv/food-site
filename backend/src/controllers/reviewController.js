@@ -1,6 +1,7 @@
 import Review from "../models/Review.js";
 import Recipe from "../models/Recipe.js";
 import mongoose from "mongoose";
+import { notifyAdminTelegram } from "../services/telegramNotifications.js";
 
 export async function createReview(req, res) {
   const rating = Number(req.body?.rating);
@@ -10,13 +11,14 @@ export async function createReview(req, res) {
   const recipeQuery = mongoose.isValidObjectId(req.body?.recipe)
     ? { _id: req.body.recipe }
     : { slug: String(req.body?.recipe || "") };
-  const recipe = await Recipe.findOne(recipeQuery).select("_id");
+  const recipe = await Recipe.findOne(recipeQuery).select("_id slug");
   if (!recipe) return res.status(404).json({ message: "Рецепт не знайдено." });
   if (await Review.exists({ recipe: recipe._id, user: req.user._id })) {
     return res.status(409).json({ message: "Ти вже залишив оцінку для цього рецепта." });
   }
 
   const review = await Review.create({ recipe: recipe._id, user: req.user._id, rating, comment, status: "pending" });
+  void notifyAdminTelegram(["New review awaiting moderation", `Recipe: ${recipe.slug}`, `Rating: ${rating}/5`]);
   return res.status(201).json({ message: "Відгук надіслано на модерацію.", review });
 }
 
