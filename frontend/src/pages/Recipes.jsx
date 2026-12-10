@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { getApiError, getRecipes } from "../services/recipeService";
+import { getApiError, getCategories, getRecipes } from "../services/recipeService";
 import { useSeo } from "../hooks/useSeo";
 import { responsiveImage } from "../utils/responsiveImage";
 import { getCurrentUser } from "../services/authService";
 import "./Recipes.css";
 
-const categories = ["Усі", "Сніданок", "Обід", "Вечеря", "Салати", "Супи", "Десерти"];
-const categoryLabels = { Усі: "Усі рецепти", Сніданок: "Сніданки", Обід: "Обіди", Вечеря: "Вечері", Салати: "Салати", Супи: "Супи", Десерти: "Десерти" };
+const categoryLabels = { Сніданок: "Сніданки", Обід: "Обіди", Вечеря: "Вечері" };
 const pageSize = 6;
 
 function Recipes() {
   useSeo({ title: "Усі рецепти: пошук страв на FoodUA", description: "Переглядай домашні рецепти, шукай страви за назвою, категорією, часом приготування та складністю.", path: "/recipes" });
   const [searchParams] = useSearchParams();
   const requestedCategory = searchParams.get("category");
-  const [category, setCategory] = useState(categories.includes(requestedCategory) ? requestedCategory : "Усі");
+  const [category, setCategory] = useState("Усі");
+  const [categories, setCategories] = useState([]);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [maxCookingTime, setMaxCookingTime] = useState("");
@@ -34,6 +34,19 @@ function Recipes() {
     window.addEventListener("foodua:authchange", syncUser);
     return () => window.removeEventListener("foodua:authchange", syncUser);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    getCategories().then((result) => {
+      if (!active) return;
+      setCategories(result);
+      if (requestedCategory) {
+        const matchedCategory = result.find((item) => item.slug === requestedCategory || item.name === requestedCategory);
+        setCategory(matchedCategory?.slug || "Усі");
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [requestedCategory]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 250);
@@ -74,7 +87,7 @@ function Recipes() {
         </div>
         {!user && <p className="recipes__signup-note">Рецепти відкриті для всіх. <Link to="/register">Створи акаунт</Link>, щоб зберігати улюблене та залишати відгуки.</p>}
         <div className="recipes__filters" aria-label="Категорії рецептів">
-          {categories.map((item) => <button key={item} className={`recipes__filter${category === item ? " is-active" : ""}`} onClick={() => changeCategory(item)}>{categoryLabels[item]}</button>)}
+          {[{ slug: "Усі", name: "Усі рецепти" }, ...categories].map((item) => <button key={item.slug} className={`recipes__filter${category === item.slug ? " is-active" : ""}`} onClick={() => changeCategory(item.slug)}>{item.slug === "Усі" ? item.name : categoryLabels[item.name] || item.name}</button>)}
         </div>
         <div className="recipes__advanced-filters" aria-label="Додаткові фільтри">
           <label><span>Час приготування</span><select value={maxCookingTime} onChange={(event) => { setMaxCookingTime(event.target.value); setPage(1); }}><option value="">Будь-який</option><option value="15">До 15 хв</option><option value="30">До 30 хв</option><option value="45">До 45 хв</option><option value="60">До 60 хв</option></select></label>

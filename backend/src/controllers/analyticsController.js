@@ -39,14 +39,30 @@ export async function trackPageView(req, res) {
 }
 
 export async function getAnalytics(req, res) {
+  const allTime = req.query.days === "all";
   const requestedDays = Number.parseInt(req.query.days, 10) || 30;
-  const days = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
+  let days = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
-  const start = new Date(today);
-  start.setUTCDate(start.getUTCDate() - days + 1);
-  const startDate = getDateKey(start);
-  const startTimestamp = start;
+  let startDate;
+  if (allTime) {
+    const [firstAnalyticsDay, firstUser, firstReview] = await Promise.all([
+      AnalyticsDaily.findOne().sort({ date: 1 }).select("date").lean(),
+      User.findOne().sort({ createdAt: 1 }).select("createdAt").lean(),
+      Review.findOne().sort({ createdAt: 1 }).select("createdAt").lean(),
+    ]);
+    const firstDates = [firstAnalyticsDay?.date, firstUser?.createdAt, firstReview?.createdAt]
+      .filter(Boolean)
+      .map((value) => typeof value === "string" ? value : getDateKey(new Date(value)));
+    startDate = firstDates.sort()[0] || getDateKey(today);
+    days = Math.max(1, Math.floor((today - new Date(`${startDate}T00:00:00.000Z`)) / 86400000) + 1);
+  } else {
+    const start = new Date(today);
+    start.setUTCDate(start.getUTCDate() - days + 1);
+    startDate = getDateKey(start);
+  }
+  const startTimestamp = new Date(`${startDate}T00:00:00.000Z`);
+  const start = startTimestamp;
 
   const [dailyAnalytics, registrationCounts, reviewCounts, totalsResult, recipesCount, categoriesCount, savedResult, usersCount, reviewsTotal, reactionCounts] = await Promise.all([
     AnalyticsDaily.find({ date: { $gte: startDate } }).select("date pageViews recipeViews recipeViewsBySlug").lean(),
@@ -105,7 +121,7 @@ export async function getAnalytics(req, res) {
   const viewTotals = totalsResult[0] || { pageViews: 0, recipeViews: 0 };
 
   return res.json({
-    period: { days, from: startDate, to: getDateKey(today) },
+    period: { days: allTime ? null : days, allTime, from: startDate, to: getDateKey(today) },
     totals: {
       pageViews: viewTotals.pageViews,
       recipeViews: viewTotals.recipeViews,

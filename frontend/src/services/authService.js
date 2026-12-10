@@ -3,7 +3,7 @@ import axios from "axios";
 const authApi = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5050/api",
   headers: { "Content-Type": "application/json" },
-  timeout: 10000,
+  timeout: 60000,
 });
 
 const TOKEN_KEY = "foodua_access_token";
