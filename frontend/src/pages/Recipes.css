@@ -54,8 +54,8 @@
   .recipes__controls { gap: 9px; }
   .recipes__search-wrap { min-height: 43px; }
   .recipes__sort-label { grid-template-columns: auto minmax(0, 1fr); }
-  .recipes__filters { flex-wrap: nowrap; overflow-x: auto; margin: 17px -14px; padding: 0 14px 8px; scrollbar-width: thin; }
-  .recipes__filter { flex: 0 0 auto; padding: 8px 12px; }
+  .recipes__filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 17px 0; padding: 0; }
+  .recipes__filter { min-width: 0; padding: 8px 5px; font-size: 10px; line-height: 1.25; white-space: normal; }
   .recipes__advanced-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; }
   .recipes__advanced-filters label { min-width: 0; }
   .recipes__advanced-filters select { min-width: 0; padding: 9px 7px; }
