@@ -26,13 +26,13 @@ const toSlug = (value) => value.toLocaleLowerCase("uk").split("").map((character
 
 let recipeSlugs = seedRecipes.map((recipe) => recipe.slug || toSlug(recipe.name));
 try {
-  const response = await fetch(`${apiUrl}/recipes?page=1&limit=50`, { signal: AbortSignal.timeout(8000) });
+  const response = await fetch(`${apiUrl}/recipes?page=1&limit=50`, { signal: AbortSignal.timeout(60000) });
   if (response.ok) {
     const { recipes, pagination } = await response.json();
     recipeSlugs = (recipes || []).map((recipe) => recipe.slug).filter(Boolean);
     const pages = Math.min(pagination?.pages || 1, 50);
     for (let page = 2; page <= pages; page += 1) {
-      const pageResponse = await fetch(`${apiUrl}/recipes?page=${page}&limit=50`, { signal: AbortSignal.timeout(8000) });
+      const pageResponse = await fetch(`${apiUrl}/recipes?page=${page}&limit=50`, { signal: AbortSignal.timeout(60000) });
       if (!pageResponse.ok) break;
       const pageData = await pageResponse.json();
       recipeSlugs.push(...(pageData.recipes || []).map((recipe) => recipe.slug).filter(Boolean));

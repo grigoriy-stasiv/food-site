@@ -9,7 +9,7 @@ const dist = path.join(root, "dist");
 const env = { ...loadEnv("production", root, ""), ...process.env };
 const siteUrl = (env.VITE_SITE_URL || env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` || "http://localhost:5173").replace(/\/+$/, "");
 const apiUrl = (env.VITE_API_URL || "http://localhost:5050/api").replace(/\/+$/, "");
-const timeoutMs = Number(env.SEO_API_TIMEOUT_MS) || 8000;
+const timeoutMs = Number(env.SEO_API_TIMEOUT_MS) || 60000;
 const xmlEscape = (value = "") => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const safeJson = (value) => JSON.stringify(value).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e").replaceAll("&", "\\u0026");
 const transliteration = { а: "a", б: "b", в: "v", г: "h", ґ: "g", д: "d", е: "e", є: "ye", ж: "zh", з: "z", и: "y", і: "i", ї: "yi", й: "i", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ю: "yu", я: "ya", ь: "", ъ: "", ы: "y", э: "e", ё: "yo" };
