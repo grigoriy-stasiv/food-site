@@ -103,11 +103,11 @@ function RecipeDetails() {
         : {}),
       url: recipeUrl,
     };
-    const script = document.createElement("script");
+    const script = document.querySelector('script[data-prerender-recipe="true"]') || document.createElement("script");
     script.type = "application/ld+json";
     script.dataset.recipeStructuredData = "true";
     script.textContent = JSON.stringify(structuredData);
-    document.head.append(script);
+    if (!script.isConnected) document.head.append(script);
     return () => script.remove();
   }, [recipe]);
 
