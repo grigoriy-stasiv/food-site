@@ -83,3 +83,16 @@
   .recipe-card > img { height: 100%; min-height: 150px; }
   .recipe-card__meta { flex-wrap: wrap; }
 }
+
+.recipes__pagination { gap: 12px; }
+.recipes__page-numbers { min-width: 0; flex: 1; align-items: center; justify-content: center; gap: 6px; }
+.recipes__page-button, .recipes__page-number { flex: 0 0 auto; }
+.recipes__page-ellipsis { min-width: 18px; color: var(--color-text-light); text-align: center; }
+
+@media (max-width: 520px) {
+  .recipes__pagination { gap: 5px; }
+  .recipes__page-numbers { max-width: none; overflow: visible; gap: 3px; }
+  .recipes__page-button { min-width: 32px; padding: 0 8px; }
+  .recipes__page-number { min-width: 30px; }
+  .recipes__page-ellipsis { min-width: 14px; }
+}
