@@ -6,8 +6,12 @@ import { notifyAdminTelegram } from "../services/telegramNotifications.js";
 export async function createReview(req, res) {
   const rating = Number(req.body?.rating);
   const comment = typeof req.body?.comment === "string" ? req.body.comment.trim() : "";
+  const image = typeof req.body?.image === "string" ? req.body.image.trim() : "";
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return res.status(400).json({ message: "Оцінка має бути від 1 до 5." });
   if (comment.length < 3 || comment.length > 1500) return res.status(400).json({ message: "Відгук має містити від 3 до 1500 символів." });
+  if (image && (image.length > 2048 || !/^https:\/\/res\.cloudinary\.com\/[a-zA-Z0-9_-]+\/image\/upload\//.test(image))) {
+    return res.status(400).json({ message: "Фото відгуку має бути завантажене через FoodUA." });
+  }
   const recipeQuery = mongoose.isValidObjectId(req.body?.recipe)
     ? { _id: req.body.recipe }
     : { slug: String(req.body?.recipe || "") };
@@ -17,7 +21,7 @@ export async function createReview(req, res) {
     return res.status(409).json({ message: "Ти вже залишив оцінку для цього рецепта." });
   }
 
-  const review = await Review.create({ recipe: recipe._id, user: req.user._id, rating, comment, status: "pending" });
+  const review = await Review.create({ recipe: recipe._id, user: req.user._id, rating, comment, image, status: "pending" });
   void notifyAdminTelegram(["New review awaiting moderation", `Recipe: ${recipe.slug}`, `Rating: ${rating}/5`]);
   return res.status(201).json({ message: "Відгук надіслано на модерацію.", review });
 }

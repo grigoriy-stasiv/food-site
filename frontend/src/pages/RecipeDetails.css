@@ -77,6 +77,8 @@
 .review__top small { color: var(--color-text-light); font-size: 9px; }
 .review__stars { margin-left: auto; color: #d28a38; font-size: 11px; letter-spacing: 1px; }
 .review > p { margin: 12px 0 0 44px; color: var(--color-text-light); font-size: 11px; line-height: 1.6; }
+.review__photo-link { display: inline-block; margin: 12px 0 0 44px; }
+.review__photo { display: block; width: min(100%, 320px); max-height: 260px; border-radius: 7px; object-fit: cover; }
 .recipe-reviews__empty { color: var(--color-text-light); font-size: 12px; }
 .review-form { display: grid; gap: 9px; padding: 19px; border-radius: 8px; background: #fff3e6; }
 .review-form h3 { margin-bottom: 4px; font-size: 19px; }
@@ -85,6 +87,11 @@
 .review-form__stars button { border: 0; background: none; color: #d9c9b8; font-size: 21px; cursor: pointer; }
 .review-form__stars button.is-selected { color: #d28a38; }
 .review-form textarea { width: 100%; resize: vertical; padding: 11px; border: 1px solid var(--color-border); border-radius: 6px; outline-color: var(--color-primary); background: white; font: 12px var(--font-body); }
+.review-form input[type="file"] { width: 100%; padding: 8px; border: 1px dashed var(--color-border); border-radius: 6px; background: white; font: 11px var(--font-body); }
+.review-form label small { font-weight: 400; }
+.review-form__photo-preview { display: flex; align-items: center; gap: 10px; }
+.review-form__photo-preview img { width: 88px; height: 72px; border-radius: 6px; object-fit: cover; }
+.review-form__photo-preview button { border: 0; background: none; color: var(--color-primary); font: 600 10px var(--font-body); cursor: pointer; }
 .recipe-detail__button { display: inline-block; justify-self: start; border: 0; border-radius: 6px; background: var(--color-primary); color: white; padding: 11px 15px; font-size: 11px; font-weight: 700; cursor: pointer; }
 .review-form__message { min-height: 14px; color: #53745d; font-size: 10px; }
 .review-form__error { color: #a33d2a; font-size: 10px; line-height: 1.5; }

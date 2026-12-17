@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { createReview, getApiError, getRecipe, getRecipeReactions, getRecipes, getUserProfile, removeSavedRecipe, saveRecipe, setRecipeReaction } from "../services/recipeService";
+import { createReview, getApiError, getRecipe, getRecipeReactions, getRecipes, getUserProfile, removeSavedRecipe, saveRecipe, setRecipeReaction, uploadImage } from "../services/recipeService";
 import { getCurrentUser, getAuthError } from "../services/authService";
 import { useSeo } from "../hooks/useSeo";
 import { responsiveImage } from "../utils/responsiveImage";
@@ -17,6 +17,9 @@ function RecipeDetails() {
   const [error, setError] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
+  const [reviewPhoto, setReviewPhoto] = useState(null);
+  const [reviewPhotoPreview, setReviewPhotoPreview] = useState("");
+  const reviewPhotoInputRef = useRef(null);
   const [reviewMessage, setReviewMessage] = useState("");
   const [reviewError, setReviewError] = useState("");
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
@@ -51,6 +54,7 @@ function RecipeDetails() {
         date: review.createdAt ? new Date(review.createdAt).toLocaleDateString("uk-UA") : "",
         rating: review.rating,
         comment: review.comment,
+        image: review.image || "",
       })));
       setLoading(false);
 
@@ -74,6 +78,13 @@ function RecipeDetails() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [id]);
+
+  useEffect(() => {
+    if (!reviewPhoto) { setReviewPhotoPreview(""); return undefined; }
+    const preview = URL.createObjectURL(reviewPhoto);
+    setReviewPhotoPreview(preview);
+    return () => URL.revokeObjectURL(preview);
+  }, [reviewPhoto]);
 
   useEffect(() => {
     if (!recipe?.name || !recipe.image || !recipe.ingredients?.length || !recipe.steps?.length) return undefined;
@@ -130,8 +141,11 @@ function RecipeDetails() {
     setReviewSubmitting(true);
     setReviewError("");
     try {
-      await createReview({ recipe: recipe.id, rating: reviewRating, comment: reviewText.trim() });
+      const uploadedPhoto = reviewPhoto ? await uploadImage(reviewPhoto) : null;
+      await createReview({ recipe: recipe.id, rating: reviewRating, comment: reviewText.trim(), image: uploadedPhoto?.url || "" });
       setReviewText("");
+      setReviewPhoto(null);
+      if (reviewPhotoInputRef.current) reviewPhotoInputRef.current.value = "";
       setReviewMessage("Дякуємо! Відгук надіслано на модерацію.");
     } catch (requestError) { setReviewError(getAuthError(requestError)); }
     finally { setReviewSubmitting(false); }
@@ -193,8 +207,8 @@ function RecipeDetails() {
         </> : <section className="recipe-panel recipe-detail__coming"><span className="recipe-intro__category">Рецепт у роботі</span><h2>Повна картка цієї страви скоро з’явиться</h2><p>Поки що можна переглянути борщ та інші докладні рецепти у нашому каталозі.</p><Link className="recipe-detail__button" to="/recipes/borshch">Відкрити рецепт борщу</Link></section>}
 
         <section className="recipe-reviews" id="reviews"><div className="recipe-section-heading"><div><span>Слово за кухарями</span><h2>Відгуки</h2></div><div className="recipe-reviews__average"><b>★ {currentRating}</b><span>на основі {recipe.reviewsCount || reviews.length} відгуків</span></div></div>
-          <div className="recipe-reviews__content"><div className="recipe-reviews__list">{reviews.length ? reviews.map((review, index) => <article className="review" key={`${review.name}-${index}`}><div className="review__top"><div className="review__avatar">{review.name.charAt(0)}</div><div><b>{review.name}</b><small>{review.date}</small></div><span className="review__stars" aria-label={`${review.rating} з 5`}>{"★".repeat(review.rating)}</span></div><p>{review.comment}</p></article>) : <p className="recipe-reviews__empty">Поки що немає відгуків. Будь першим!</p>}</div>
-            {user ? <form className="review-form" onSubmit={submitReview}><h3>Поділися враженням</h3><label>Твоя оцінка</label><div className="review-form__stars" role="radiogroup" aria-label="Оцінка рецепта">{[1, 2, 3, 4, 5].map((star) => <button type="button" key={star} onClick={() => setReviewRating(star)} aria-label={`${star} з 5`} aria-pressed={reviewRating === star} className={star <= reviewRating ? "is-selected" : ""}>★</button>)}</div><label htmlFor="review-text">Відгук</label><textarea id="review-text" value={reviewText} onChange={(event) => setReviewText(event.target.value)} placeholder="Як тобі рецепт?" rows="4" required minLength={3} maxLength={1500}></textarea>{reviewError && <span className="review-form__error" role="alert">{reviewError}</span>}<button className="recipe-detail__button" type="submit" disabled={reviewSubmitting}>{reviewSubmitting ? "Надсилаємо…" : "Надіслати відгук"}</button><span className="review-form__message" aria-live="polite">{reviewMessage}</span></form> : <div className="review-form"><h3>Поділися враженням</h3><p>Рецепти можна читати без акаунту. Зареєструйся, щоб залишити відгук.</p><Link className="recipe-detail__button" to="/register">Створити акаунт</Link></div>}
+          <div className="recipe-reviews__content"><div className="recipe-reviews__list">{reviews.length ? reviews.map((review, index) => <article className="review" key={`${review.name}-${index}`}><div className="review__top"><div className="review__avatar">{review.name.charAt(0)}</div><div><b>{review.name}</b><small>{review.date}</small></div><span className="review__stars" aria-label={`${review.rating} з 5`}>{"★".repeat(review.rating)}</span></div><p>{review.comment}</p>{review.image && <a className="review__photo-link" href={review.image} target="_blank" rel="noreferrer"><img className="review__photo" src={review.image} alt={`Фото страви у відгуку користувача ${review.name}`} loading="lazy" /></a>}</article>) : <p className="recipe-reviews__empty">Поки що немає відгуків. Будь першим!</p>}</div>
+            {user ? <form className="review-form" onSubmit={submitReview}><h3>Поділися враженням</h3><label>Твоя оцінка</label><div className="review-form__stars" role="radiogroup" aria-label="Оцінка рецепта">{[1, 2, 3, 4, 5].map((star) => <button type="button" key={star} onClick={() => setReviewRating(star)} aria-label={`${star} з 5`} aria-pressed={reviewRating === star} className={star <= reviewRating ? "is-selected" : ""}>★</button>)}</div><label htmlFor="review-text">Відгук</label><textarea id="review-text" value={reviewText} onChange={(event) => setReviewText(event.target.value)} placeholder="Як тобі рецепт?" rows="4" required minLength={3} maxLength={1500}></textarea><label htmlFor="review-photo">Фото готової страви <small>(необов’язково, до 8 МБ)</small></label><input ref={reviewPhotoInputRef} id="review-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={(event) => { const file = event.target.files?.[0]; if (!file) { setReviewPhoto(null); return; } if (!file.type.startsWith("image/")) { setReviewPhoto(null); setReviewError("Оберіть файл зображення."); event.target.value = ""; return; } if (file.size > 8 * 1024 * 1024) { setReviewPhoto(null); setReviewError("Фото має бути не більше 8 МБ."); event.target.value = ""; return; } setReviewError(""); setReviewPhoto(file); }} />{reviewPhotoPreview && <div className="review-form__photo-preview"><img src={reviewPhotoPreview} alt="Попередній перегляд фото відгуку" /><button type="button" onClick={() => { setReviewPhoto(null); if (reviewPhotoInputRef.current) reviewPhotoInputRef.current.value = ""; }}>Прибрати фото</button></div>}{reviewError && <span className="review-form__error" role="alert">{reviewError}</span>}<button className="recipe-detail__button" type="submit" disabled={reviewSubmitting}>{reviewSubmitting ? (reviewPhoto ? "Завантажуємо фото…" : "Надсилаємо…") : "Надіслати відгук"}</button><span className="review-form__message" aria-live="polite">{reviewMessage}</span></form> : <div className="review-form"><h3>Поділися враженням</h3><p>Рецепти можна читати без акаунту. Зареєструйся, щоб залишити відгук.</p><Link className="recipe-detail__button" to="/register">Створити акаунт</Link></div>}
           </div>
         </section>
 
