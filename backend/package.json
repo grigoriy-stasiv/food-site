@@ -12,7 +12,8 @@
     "seed": "node src/scripts/seedRecipes.js",
     "import:popular": "node src/scripts/importPopularRecipes.js",
     "promote-admin": "node src/scripts/promoteAdmin.js",
-    "reset-admin-password": "node src/scripts/resetAdminPassword.js"
+    "reset-admin-password": "node src/scripts/resetAdminPassword.js",
+    "refresh:popular-images": "node src/scripts/updatePopularRecipeImages.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

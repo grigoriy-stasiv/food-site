@@ -146,25 +146,67 @@ const rows = [
 ];
 
 const imagePools = {
-  "Сніданок": ["photo-1490645935967-10de6ba17061", "photo-1528207776546-365bb710ee93", "photo-1525351484163-7529414344d8"],
-  "Салати": ["photo-1512621776951-a57141f2eefd", "photo-1540420773420-3366772f4999", "photo-1490645935967-10de6ba17061"],
-  "Супи": ["photo-1476718406336-bb5a9690ee2a", "photo-1547592166-23ac45744acd", "photo-1547592180-85f173990554"],
-  "Вечеря": ["photo-1547592180-85f173990554", "photo-1604908176997-125f25cc6d3b", "photo-1555939594-58d7cb561ad1", "photo-1473093295043-cdd812d0e601", "photo-1601050690597-df0568f70950", "photo-1565299624946-b28f40a0ae38"],
-  "Десерти": ["photo-1519915028121-7d3463d20b13", "photo-1563805042-7684c019e1cb", "photo-1490645935967-10de6ba17061"],
+  "Сніданок": [
+    "photo-1490645935967-10de6ba17061", "photo-1528207776546-365bb710ee93", "photo-1525351484163-7529414344d8",
+    "photo-1567977701640-3b6cf5037f19", "photo-1772826489099-783d1668226e", "photo-1565288732336-b705b15584d1",
+    "photo-1633273992082-36ad6d67eea7", "photo-1790805832869-34ae20e55957", "photo-1792955104533-9d5223331a45",
+    "photo-1786422982682-91af1a6c5d79", "photo-1613769049987-b31b641f25b1", "photo-1755364254450-00a7efd8ac45",
+  ],
+  "Салати": [
+    "photo-1512621776951-a57141f2eefd", "photo-1540420773420-3366772f4999", "photo-1505576733088-f8a0f2f4b8a7",
+    "photo-1574400901674-b28bb483afc3", "photo-1623489254660-db5b367881d9", "photo-1546069901-d5bfd2cbfb1f",
+    "photo-1542691457-cbe4df041eb2", "photo-1751890893842-7807b463b344", "photo-1679087860517-5dc07e5a8050",
+    "photo-1533383915223-f99474794bd3", "photo-1670237735381-ac5c7fa72c51", "photo-1790973690793-f1bc49241dee",
+    "photo-1747292718361-c838a9968ec7", "photo-1568897799017-b89dfc71ebd7", "photo-1576749872435-ff88a71c1ae2",
+    "photo-1513442542250-854d436a73f2", "photo-1548808957-e80207091212", "photo-1542528180-a1208c5169a5",
+    "photo-1568158958563-c13c713d69f1", "photo-1585162542777-ac9d903a3104",
+  ],
+  "Супи": [
+    "photo-1476718406336-bb5a9690ee2a", "photo-1582271929389-5bbccafeb493", "photo-1547592180-85f173990554",
+    "photo-1636044993194-9d2ec4b0cb89", "photo-1652088079703-38f4a8d6b981", "photo-1575972813690-908a1842fc34",
+    "photo-1672667509988-baade9ade083", "photo-1642463002674-71faec167f97", "photo-1734772682896-2db9bf254596",
+    "photo-1670843628815-0933528fc538", "photo-1632440722549-692fc6af969e", "photo-1637683150090-d2389af41ab1",
+    "photo-1578020226954-96c7a7fcf94c", "photo-1731328351443-ea233d9b8037", "photo-1533787761082-492a5b83e614",
+  ],
+  "Вечеря": [
+    "photo-1555939594-58d7cb561ad1", "photo-1473093295043-cdd812d0e601", "photo-1601050690597-df0568f70950",
+    "photo-1565299624946-b28f40a0ae38", "photo-1781332148236-223ee9c7bff1", "photo-1553621043-f607bfbf6640",
+    "photo-1785063501133-2d044e5831b8", "photo-1778851793893-10f3c1c3e11a", "photo-1723362120904-7dd5c27120ff",
+    "photo-1623243020684-9f8bcefe6e94", "photo-1778851243090-10cec14c7ee7", "photo-1546549032-9571cd6b27df",
+    "photo-1541013406133-94ed77ee8ba8", "photo-1785031802363-53893745aad1", "photo-1742764676915-c7bb4b70a3d1",
+    "photo-1534766438357-2b270dbd1b40", "photo-1782112691766-1772366fcedc", "photo-1755556889666-580731658686",
+    "photo-1676300185165-3f543c1fcb72", "photo-1761038170236-1ed27c5ccbb4", "photo-1785800930168-2aab343af264",
+    "photo-1604909052868-dd2ef1e53daa", "photo-1777891257650-5dedbba89dd4", "photo-1783469567371-f1a384ea2edd",
+    "photo-1743525700011-afac212694d7", "photo-1767324673558-2704e2d08595", "photo-1562007908-69cf18a6da04",
+    "photo-1603255032826-64753c00630b", "photo-1572449043416-55f4685c9bb7", "photo-1516685018646-549198525c1b",
+    "photo-1542108339-4d5af99020f7", "photo-1720983197848-39f51a5e4544", "photo-1529042355636-0f06afe127a9",
+    "photo-1540277104473-b662b6715a5b", "photo-1775633877101-8cbb0aa2a64c",
+  ],
+  "Десерти": [
+    "photo-1519915028121-7d3463d20b13", "photo-1563805042-7684c019e1cb", "photo-1672650701406-62cc49f9f24c",
+    "photo-1691159747691-840e7889f044", "photo-1778634304489-89b386a1ac91", "photo-1567620905732-2d1ec7ab7445",
+    "photo-1636743713732-125909a35dcc", "photo-1572897305554-9b38c937edba", "photo-1554907253-5f1d721e3586",
+    "photo-1609618297918-5d63310dd266", "photo-1787755763092-d36f1ffceddc", "photo-1686736314846-6675fa64f161",
+    "photo-1785769616216-631a53210b7d", "photo-1589113705229-0fcdb898989d", "photo-1746003262617-6034c98b90d0",
+    "photo-1506095619733-3c3ea98fb968", "photo-1741586336847-f224e35a0c18", "photo-1741873826250-c24363f8290e",
+  ],
 };
 
 const targetCounts = { "Сніданок": 12, "Салати": 20, "Супи": 15, "Вечеря": 35, "Десерти": 18 };
 const selectedRows = Object.entries(targetCounts).flatMap(([category, count]) =>
   rows.filter((row) => row[1] === category).slice(0, count));
 
-const recipes = selectedRows.map(([name, category, cookingTime, calories, ingredients, cookStep, finishStep], index) => {
+const categoryImageIndexes = new Map();
+const recipes = selectedRows.map(([name, category, cookingTime, calories, ingredients, cookStep, finishStep]) => {
   const pool = imagePools[category];
+  const categoryIndex = categoryImageIndexes.get(category) ?? 0;
+  categoryImageIndexes.set(category, categoryIndex + 1);
   return {
     name,
     category,
     cookingTime,
     calories,
-    image: `https://images.unsplash.com/${pool[index % pool.length]}?auto=format&fit=crop&w=1200&q=85`,
+    image: `https://images.unsplash.com/${pool[categoryIndex % pool.length]}?auto=format&fit=crop&w=1200&q=85`,
     description: `Популярний домашній рецепт ${name.toLocaleLowerCase("uk")} з точними пропорціями, зрозумілими кроками та порадами для подачі.`,
     ingredients,
     steps: ["Підготуй усі інгредієнти, промий овочі та відміряй потрібну кількість продуктів.", cookStep, finishStep],
@@ -172,5 +214,7 @@ const recipes = selectedRows.map(([name, category, cookingTime, calories, ingred
 });
 
 if (recipes.length !== 100) throw new Error(`Expected 100 recipes, got ${recipes.length}.`);
+const imageUrls = recipes.map(({ image }) => image);
+if (new Set(imageUrls).size !== recipes.length) throw new Error("Every imported recipe must use its own unique photo URL.");
 
 export default recipes;
