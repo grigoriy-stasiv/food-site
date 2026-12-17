@@ -23,12 +23,12 @@ async function fetchJson(url) {
 
 async function loadPublishedRecipes() {
   try {
-    const firstPage = await fetchJson(`${apiUrl}/recipes?page=1&limit=50`);
+    const firstPage = await fetchJson(`${apiUrl}/recipes?page=1&limit=50&sort=name`);
     const recipes = firstPage.recipes || [];
     const pages = Math.min(firstPage.pagination?.pages || 1, 50);
     if (pages > 1) {
       const extraPages = await Promise.all(Array.from({ length: pages - 1 }, (_, index) =>
-        fetchJson(`${apiUrl}/recipes?page=${index + 2}&limit=50`)));
+        fetchJson(`${apiUrl}/recipes?page=${index + 2}&limit=50&sort=name`)));
       extraPages.forEach((page) => recipes.push(...(page.recipes || [])));
     }
     return recipes;
