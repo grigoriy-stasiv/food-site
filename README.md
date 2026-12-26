@@ -1,6 +1,6 @@
 # FoodUA
 
-FoodUA is a web application for discovering and sharing Ukrainian recipes. Users can search and filter recipes, view cooking instructions, save favorites, submit recipes, and leave reviews. The admin area supports content management and moderation.
+FoodUA is a Ukrainian-language cooking community for discovering recipes and sharing cooking results. Visitors can browse the catalog and community gallery. Registered users can save recipes, submit their own recipes, and share reviews with photos. Administrators moderate submissions and reviews from the admin dashboard.
 
 ## Technology stack
 
@@ -57,7 +57,9 @@ The frontend and backend have separate `package.json` files, lockfiles, and envi
 
 - Recipe catalog with search, category, cooking-time and difficulty filters, and sorting.
 - Recipe details, saved recipes, reviews, and user reactions.
+- Dedicated category pages, including Sushi at `/recipes/sushi`.
 - Registration, login, user profiles, and recipe submissions for moderation.
+- Community results gallery at `/gallery`, featuring approved reviews with photos, ratings, authors, and links to recipes.
 - Admin tools for recipes, categories, users, reviews, submissions, and analytics.
 - Public About, Privacy Policy, and Contact pages linked from the footer.
 - Image uploads to Cloudinary.
@@ -65,6 +67,12 @@ The frontend and backend have separate `package.json` files, lockfiles, and envi
 - Optional Telegram notifications for new accounts, reviews awaiting moderation, and recipe submissions.
 
 Mongoose models: **Recipe**, **Category**, **User**, **Review**, **RecipeSubmission**, **RecipeReaction**, **AnalyticsDaily**, and **AdminNotificationState**. They represent the catalog, accounts, moderation, reactions, analytics, and admin notification state.
+
+### Sharing a cooking result
+
+Sign in and open **Gallery** to add a photo. Choose a recipe, select a photo up to 8 MB, and enter a rating and comment. The submission uses the existing review moderation workflow. Only approved reviews with photos appear in the gallery. If you already reviewed the recipe, the form asks you to confirm updating your existing review. The updated review goes back to moderation.
+
+Photos are uploaded to Cloudinary. MongoDB stores the image URL alongside the review. Gallery results are paginated, and each card links to the corresponding recipe.
 
 ## Local development
 
@@ -86,7 +94,7 @@ Set the MongoDB URI, JWT secret, frontend origin, and (for image uploads) Cloudi
 npm run dev
 ```
 
-The default port is `5050`. Health check: `http://localhost:5050/api/health`.
+The example environment sets the port to `5050`. Without `PORT`, the server uses `5000`. With the example configuration, the health check is `http://localhost:5050/api/health`.
 
 3. In another terminal, configure and start the frontend:
 
@@ -104,6 +112,9 @@ The API base URL defaults to `http://localhost:5050/api`; override it with `VITE
 In `backend`:
 - `npm start` — start the API.
 - `npm run seed` — add or update initial recipes by slug.
+- `npm run import:popular` — import the curated popular recipe set when the script's catalog checks pass.
+- `npm run import:sushi` — add 15 sushi recipes to the existing Sushi category. The script stops if target recipes or image URLs already exist. This import has already been run against the FoodUA database.
+- `npm run refresh:popular-images` — update images for the curated popular recipes.
 - `npm run promote-admin -- user@example.com` — grant admin role to a registered user.
 - `npm run reset-admin-password` — interactively reset an admin password.
 
@@ -119,13 +130,28 @@ Main routes use the `/api` prefix:
 - `/health` — server and database status.
 - `/auth` — registration, login, and current-user details.
 - `/recipes`, `/categories` — catalog and categories.
-- `/reviews` — reviews and moderation.
+- `/reviews` — submit reviews and manage moderation.
+- `/reviews/gallery?page=1&limit=12` — public, paginated gallery of approved reviews with photos. The limit is capped at 24.
 - `/recipe-submissions`, `/admin/recipe-submissions` — user submissions and admin review.
 - `/uploads/images` — image uploads.
 - `/analytics` — page views and reports.
 - `/users`, `/admin/notifications` — admin data.
 
 Protected requests use `Authorization: Bearer <token>`. See `backend/src/routes/` and the corresponding controllers for exact methods, parameters, and access rules.
+
+## Site pages
+
+| Path | Page |
+| --- | --- |
+| `/` | Home and recipe discovery |
+| `/recipes` | Searchable recipe catalog |
+| `/recipes/:slug` | Recipe details, ingredients, instructions, and reviews |
+| `/recipes/sushi` | Sushi category |
+| `/gallery` | Community photos and result submissions |
+| `/register`, `/login` | Account access |
+| `/profile` | User profile and saved recipes |
+| `/submit-recipe` | Submit a recipe for moderation |
+| `/admin` | Administration and moderation |
 
 ## Environment variables
 
