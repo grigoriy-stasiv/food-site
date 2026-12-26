@@ -17,8 +17,16 @@ export async function createReview(req, res) {
     : { slug: String(req.body?.recipe || "") };
   const recipe = await Recipe.findOne(recipeQuery).select("_id slug");
   if (!recipe) return res.status(404).json({ message: "Рецепт не знайдено." });
-  if (await Review.exists({ recipe: recipe._id, user: req.user._id })) {
-    return res.status(409).json({ message: "Ти вже залишив оцінку для цього рецепта." });
+  const existing = await Review.findOne({ recipe: recipe._id, user: req.user._id });
+  if (existing) {
+    if (req.body?.replaceReview !== true || !image) {
+      return res.status(409).json({ message: "Ти вже залишив відгук для цього рецепта." });
+    }
+    existing.set({ rating, comment, image, status: "pending" });
+    await existing.save();
+    await syncRecipeRating(recipe._id);
+    void notifyAdminTelegram(["Updated review awaiting moderation", `Recipe: ${recipe.slug}`, `Rating: ${rating}/5`]);
+    return res.json({ message: "Оновлений відгук надіслано на модерацію.", review: existing });
   }
 
   const review = await Review.create({ recipe: recipe._id, user: req.user._id, rating, comment, image, status: "pending" });
@@ -46,6 +54,22 @@ export async function listReviews(req, res) {
     Review.countDocuments(filter),
   ]);
   return res.json({ reviews, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+}
+
+export async function listGallery(req, res) {
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(24, Math.max(1, Number.parseInt(req.query.limit, 10) || 12));
+  const filter = { status: "approved", image: { $type: "string", $ne: "" } };
+  const [reviews, total] = await Promise.all([
+    Review.find(filter).populate("user", "name").populate("recipe", "name slug")
+      .sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+    Review.countDocuments(filter),
+  ]);
+  return res.json({
+    photos: reviews.filter((review) => review.recipe && review.user).map(({ _id, image, comment, rating, user, recipe, createdAt }) =>
+      ({ _id, image, comment, rating, user, recipe, createdAt })),
+    pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+  });
 }
 
 export async function setReviewStatus(req, res) {

@@ -7,7 +7,7 @@ import { responsiveImage } from "../utils/responsiveImage";
 import { getCurrentUser } from "../services/authService";
 import "./Home.css";
 
-const categoryIcons = { snidanok: "☀", obid: "🥗", vecherya: "✦", deserty: "♡", salaty: "✿", supy: "♨" };
+const categoryIcons = { snidanok: "☀", obid: "🥗", vecherya: "✦", deserty: "♡", salaty: "✿", supy: "♨", sushi: "🍣" };
 
 function RecipeCard({ recipe, badge }) {
   return (

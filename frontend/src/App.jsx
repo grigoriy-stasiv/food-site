@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import Home from "./pages/Home";
 import Recipes from "./pages/Recipes";
+import Gallery from "./pages/Gallery";
 import RecipeDetails from "./pages/RecipeDetails";
 import RecipeCategory from "./pages/RecipeCategory";
 import RecipeSubmission from "./pages/RecipeSubmission";
@@ -44,9 +45,11 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/recipes" element={<Recipes />} />
+        <Route path="/gallery" element={<Gallery />} />
         <Route path="/recipes/salaty" element={<RecipeCategory />} />
         <Route path="/recipes/deserty" element={<RecipeCategory />} />
         <Route path="/recipes/supy" element={<RecipeCategory />} />
+        <Route path="/recipes/sushi" element={<RecipeCategory />} />
         <Route path="/recipes/:id" element={<RecipeDetails />} />
         <Route path="/submit-recipe" element={<RequireAuth><RecipeSubmission /></RequireAuth>} />
         <Route path="/login" element={<Login />} />

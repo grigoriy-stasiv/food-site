@@ -137,7 +137,7 @@ function Recipes() {
           <label><span>Складність</span><select value={difficulty} onChange={(event) => { setDifficulty(event.target.value); setPage(1); }}><option value="">Будь-яка</option><option value="Легка">Легка</option><option value="Середня">Середня</option><option value="Складна">Складна</option></select></label>
           {hasFilters && <button className="recipes__clear" onClick={clearFilters}>Скинути фільтри&nbsp; ×</button>}
         </div>
-        <div className="recipes__category-pages"><span>Окремі добірки:</span><Link to="/recipes/salaty">Салати</Link><Link to="/recipes/deserty">Десерти</Link><Link to="/recipes/supy">Супи</Link></div>
+        <div className="recipes__category-pages"><span>Окремі добірки:</span><Link to="/recipes/salaty">Салати</Link><Link to="/recipes/deserty">Десерти</Link><Link to="/recipes/supy">Супи</Link><Link to="/recipes/sushi">Суші</Link></div>
         <p className="recipes__count">{loading ? "Завантажуємо рецепти…" : `Показано ${total ? (page - 1) * pageSize + 1 : 0}–${Math.min(page * pageSize, total)} із ${total} рецептів`}</p>
         {error ? <div className="recipes__error" role="alert"><b>Не вдалося завантажити каталог</b><span>{error}</span><button onClick={() => setRetry((current) => current + 1)}>Спробувати ще раз</button></div> : loading ? <div className="recipes__loading" aria-live="polite">Завантажуємо смачні ідеї…</div> : visibleRecipes.length ? <div className="recipes__grid">{visibleRecipes.map((recipe) => (
           <Link className="recipe-card" to={`/recipes/${recipe.slug || recipe.id}`} key={recipe.id}>

@@ -92,6 +92,11 @@ export async function getReviews(params = {}) {
   return data;
 }
 
+export async function getGallery(params = {}) {
+  const { data } = await api.get("/reviews/gallery", { params });
+  return data;
+}
+
 export async function createReview(review) {
   const { data } = await api.post("/reviews", review);
   return data;

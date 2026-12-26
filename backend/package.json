@@ -11,6 +11,7 @@
     "dev": "node src/server.js",
     "seed": "node src/scripts/seedRecipes.js",
     "import:popular": "node src/scripts/importPopularRecipes.js",
+    "import:sushi": "node src/scripts/importSushiRecipes.js",
     "promote-admin": "node src/scripts/promoteAdmin.js",
     "reset-admin-password": "node src/scripts/resetAdminPassword.js",
     "refresh:popular-images": "node src/scripts/updatePopularRecipeImages.js"
